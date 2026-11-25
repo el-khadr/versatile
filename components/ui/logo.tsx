@@ -1,0 +1,33 @@
+import type { SVGProps } from "react";
+
+type LogoProps = Omit<SVGProps<SVGSVGElement>, "viewBox"> & {
+    /** Base height in pixels; width scales automatically using the 48:32 (3:2) viewBox */
+    size?: number;
+};
+
+export function Logo({
+    size = 24,
+    className = "text-neutral-100",
+    ...props
+}: LogoProps) {
+    const height = size;
+    const width = Math.round((size * 48) / 32);
+
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 48 32"
+            width={width}
+            height={height}
+            fill="none"
+            aria-hidden="true"
+            className={`shrink-0 select-none ${className}`}
+            {...props}
+        >
+            <path
+                fill="currentColor"
+                d="M8,0c5.85,0,8,2.15,8,8,0,5.85,2.15,8,8,8,5.85,0,8-2.15,8-8,0-5.85,2.15-8,8-8,5.85,0,8,2.15,8,8,0,5.85-2.15,8-8,8-5.85,0-8,2.15-8,8s-2.15,8-8,8c-5.85,0-8-2.15-8-8,0-5.85-2.15-8-8-8S0,13.85,0,8C0,2.15,2.15,0,8,0Z"
+            />
+        </svg>
+    );
+}

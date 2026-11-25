@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import {
     DEFAULT_PHONE_GROUPS,
@@ -18,11 +18,19 @@ import {
 } from "@/lib/auth/validation";
 import { Logo } from "@/components/ui/logo";
 import { SmartPhoneInput } from "@/components/auth/smart-phone-input";
-import { ThirdPartyProviders } from "@/components/auth/third-party-providers";
+import {
+    ThirdPartyProviders,
+    THIRD_PARTY_PROVIDER_LABELS,
+    type ThirdPartyProvider,
+} from "@/components/auth/third-party-providers";
+import {
+    ForgotPassword,
+    type ForgotPasswordStep,
+} from "@/components/auth/forgot-password";
 import { AuthRegistrationFooter } from "@/components/auth/auth-registration-footer";
 
 type AuthMode = "join" | "signin";
-type AuthChannel = "credentials" | "providers";
+type AuthChannel = "credentials" | "providers" | "forgot";
 type IdentifierKind = "phone" | "email";
 
 type AuthSplitShellProps = {
@@ -32,10 +40,11 @@ type AuthSplitShellProps = {
 };
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
+const RESEND_COOLDOWN_SECONDS = 30;
 
 export function AuthSplitShell({
     initialMode = "join",
-    year = 2026,
+    year,
 }: AuthSplitShellProps) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
@@ -63,6 +72,19 @@ export function AuthSplitShell({
 
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const [forgotStep, setForgotStep] = useState<ForgotPasswordStep>("request");
+    const [isForgotBusy, setIsForgotBusy] = useState(false);
+    const [resendSeconds, setResendSeconds] = useState(0);
+
+    useEffect(() => {
+        if (resendSeconds <= 0) return;
+        const timeoutId = window.setTimeout(
+            () => setResendSeconds((seconds) => seconds - 1),
+            1000
+        );
+        return () => window.clearTimeout(timeoutId);
+    }, [resendSeconds]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -92,8 +114,9 @@ export function AuthSplitShell({
         activeGroups
     );
 
+    const minNationalDigits = selectedCountry?.minDigits ?? 7;
     const isPhoneReady =
-        dialDigits.length >= 1 && nationalDigits.length >= 7;
+        dialDigits.length >= 1 && nationalDigits.length >= minNationalDigits;
 
     const isJoinIdentifierReady =
         identifierKind === "phone" ? isPhoneReady : isValidEmail(email);
@@ -124,6 +147,7 @@ export function AuthSplitShell({
     function switchMode(nextMode: AuthMode) {
         if (nextMode === mode || isPending) return;
         setChannel("credentials");
+        setForgotStep("request");
         setIdentifierKind("phone");
         resetIdentifierState();
         startTransition(() => {
@@ -140,24 +164,6 @@ export function AuthSplitShell({
     function toggleIdentifierKind() {
         resetIdentifierState();
         setIdentifierKind((prev) => (prev === "phone" ? "email" : "phone"));
-    }
-
-    function handleDialChange(raw: string) {
-        hasUserEditedPhoneRef.current = true;
-        const cleanDial = raw.replace(/\D/g, "").slice(0, 4);
-        setDialDigits(cleanDial);
-
-        const matched = matchCountryByDialDigits(cleanDial);
-        setSelectedCountry(matched);
-
-        if (matched && cleanDial === matched.dialCode) {
-            nationalInputRef.current?.focus();
-        }
-
-        if (accountRecognized) {
-            setAccountRecognized(false);
-            setPassword("");
-        }
     }
 
     function handleNationalChange(raw: string) {
@@ -254,12 +260,76 @@ export function AuthSplitShell({
         }
     }
 
-    function handleThirdPartyProvider(provider: "apple" | "google") {
+    function handleThirdPartyProvider(provider: ThirdPartyProvider) {
+        // TODO: start the real OAuth flow for `provider`
         setStatusMessage(
-            provider === "apple"
-                ? "Third-party provider ready: Apple."
-                : "Third-party provider ready: Google."
+            `Third-party provider ready: ${THIRD_PARTY_PROVIDER_LABELS[provider]}.`
         );
+    }
+
+    const identifierDisplay =
+        identifierKind === "phone"
+            ? `+${dialDigits} ${formattedNationalValue}`
+            : email.trim();
+
+    function openForgotPassword() {
+        setForgotStep("request");
+        setResendSeconds(0);
+        switchChannel("forgot");
+    }
+
+    function closeForgotPassword() {
+        setForgotStep("request");
+        setResendSeconds(0);
+        switchChannel("credentials");
+    }
+
+    async function handleSendResetCode() {
+        if (isForgotBusy) return;
+        setStatusMessage(null);
+        setIsForgotBusy(true);
+        try {
+            // TODO: call your "send reset code" API with identifierDisplay
+            await new Promise((resolve) => setTimeout(resolve, 350));
+            setForgotStep("code");
+            setResendSeconds(RESEND_COOLDOWN_SECONDS);
+            setStatusMessage(`Reset code sent to ${identifierDisplay}.`);
+        } finally {
+            setIsForgotBusy(false);
+        }
+    }
+
+    async function handleVerifyCode(code: string) {
+        if (isForgotBusy) return;
+        setStatusMessage(null);
+        setIsForgotBusy(true);
+        try {
+            // TODO: call your "verify code" API with code.
+            // On failure: setStatusMessage("Invalid code. Try again.") and return.
+            void code;
+            await new Promise((resolve) => setTimeout(resolve, 350));
+            setForgotStep("password");
+        } finally {
+            setIsForgotBusy(false);
+        }
+    }
+
+    async function handleConfirmReset(code: string, newPassword: string) {
+        if (isForgotBusy) return;
+        setStatusMessage(null);
+        setIsForgotBusy(true);
+        try {
+            // TODO: call your "confirm reset" API with code + newPassword
+            void code;
+            void newPassword;
+            await new Promise((resolve) => setTimeout(resolve, 350));
+            setPassword("");
+            setForgotStep("request");
+            switchChannel("credentials");
+            setStatusMessage("Password updated. Sign in with your new password.");
+        } finally {
+            setIsForgotBusy(false);
+        }
     }
 
     const canShowProviderToggle = !(mode === "signin" && accountRecognized);
@@ -268,269 +338,298 @@ export function AuthSplitShell({
         !isPrimaryAllowed || isSubmitting || isCheckingAccount;
 
     return (
-        <div
-            dir="ltr"
-            className="flex min-h-dvh w-full items-center justify-center bg-neutral-950 px-6 tracking-[-0.015em] text-neutral-100 lg:px-8"
-        >
-            {/* Centered auth container capped at 448px max width */}
-            <section
-                aria-label={mode === "join" ? "Join Versatile" : "Sign in to Versatile"}
-                className="relative flex min-h-dvh w-full max-w-[448px] flex-col justify-between bg-transparent py-10"
+        <MotionConfig reducedMotion="user">
+            <div
+                dir="ltr"
+                className="flex min-h-dvh w-full items-center justify-center bg-neutral-900 px-6 tracking-[-0.015em] text-neutral-100 light:bg-white light:text-neutral-900 lg:px-8"
             >
-                {/* Absolute transparent blurred logo header */}
-                <header className="absolute top-6 left-0 z-30 flex w-full items-center bg-neutral-950/45 py-2 backdrop-blur-md">
-                    <Link href="/" className="inline-flex items-center justify-center">
-                        <Logo size={16} className="text-neutral-100" />
-                    </Link>
-                </header>
-
-                {/* Form body */}
-                <motion.div
-                    key={mode}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.16, ease: FAST_EASE }}
-                    className="my-auto py-12"
+                <section
+                    aria-label={mode === "join" ? "Join Versatile" : "Sign in to Versatile"}
+                    className="relative flex min-h-dvh w-full max-w-md flex-col justify-between bg-transparent py-10"
                 >
-                    <div className="mb-8 space-y-1.5">
-                        <h1 className="text-[24px] font-bold leading-tight tracking-[-0.015em] text-neutral-100">
-                            {mode === "join" ? "Join" : "Sign in"}
-                        </h1>
-                        <p className="text-sm text-neutral-400 grayscale">
-                            {channel === "providers"
-                                ? "Continue with a third-party provider."
-                                : mode === "join"
-                                    ? "Choose mobile or email to join Versatile."
-                                    : accountRecognized
-                                        ? "Enter your password to continue."
-                                        : identifierKind === "phone"
-                                            ? "Enter your mobile number to identify your account."
-                                            : "Enter your email to identify your account."}
-                        </p>
-                    </div>
+                    <header className="absolute top-6 left-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60">
+                        <Link href="/" className="inline-flex items-center justify-center">
+                            <Logo size={16} className="text-neutral-400 light:text-neutral-500" />
+                        </Link>
+                    </header>
 
-                    <AnimatePresence mode="wait" initial={false}>
-                        {channel === "credentials" ? (
-                            <motion.div
-                                key="credentials-view"
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -6 }}
-                                transition={{ duration: 0.12, ease: FAST_EASE }}
-                            >
-                                <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                                    {identifierKind === "phone" ? (
-                                        <SmartPhoneInput
-                                            inputId={mode === "join" ? "join-mobile" : "signin-mobile"}
-                                            labelText="Mobile"
-                                            mode={mode}
-                                            isLocked={isFieldLocked}
-                                            accountRecognized={accountRecognized}
-                                            selectedCountry={selectedCountry}
-                                            dialDigits={dialDigits}
-                                            formattedNationalValue={formattedNationalValue}
-                                            countryMenuOpen={countryMenuOpen}
-                                            nationalInputRef={nationalInputRef}
-                                            onToggleMenu={() => setCountryMenuOpen((prev) => !prev)}
-                                            onSelectCountry={handleSelectCountry}
-                                            onDialChange={handleDialChange}
-                                            onNationalChange={handleNationalChange}
-                                            onResetIdentifier={resetIdentifierState}
-                                            onToggleIdentifierKind={toggleIdentifierKind}
-                                        />
-                                    ) : (
-                                        <div>
-                                            <div className="mb-2 flex items-center justify-between">
-                                                <label
-                                                    htmlFor={
-                                                        mode === "join" ? "join-email" : "signin-email"
-                                                    }
-                                                    className="block text-xs font-medium leading-none text-neutral-300 grayscale select-none"
-                                                >
-                                                    Email
-                                                </label>
-                                                <div className="flex items-center gap-3">
-                                                    {mode === "signin" && accountRecognized && (
+                    <motion.div
+                        key={mode}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.16, ease: FAST_EASE }}
+                        className="my-auto py-12"
+                    >
+                        <div className="mb-8 space-y-1.5">
+                            <h1 className="text-[1.5rem] font-bold leading-tight tracking-[-0.015em] text-neutral-100 light:text-neutral-900">
+                                {channel === "forgot"
+                                    ? "Reset password"
+                                    : mode === "join"
+                                        ? "Join"
+                                        : "Sign in"}
+                            </h1>
+                            <p className="text-sm text-neutral-400 grayscale light:text-neutral-600">
+                                {channel === "forgot"
+                                    ? forgotStep === "request"
+                                        ? `We'll send a reset code to ${identifierDisplay}.`
+                                        : forgotStep === "code"
+                                            ? `Enter the 6-digit code sent to ${identifierDisplay}.`
+                                            : "Choose a new password."
+                                    : channel === "providers"
+                                        ? "Continue with a third-party provider."
+                                        : mode === "join"
+                                            ? "Choose mobile or email to join Versatile."
+                                            : accountRecognized
+                                                ? "Enter your password to continue."
+                                                : identifierKind === "phone"
+                                                    ? "Enter your mobile number to identify your account."
+                                                    : "Enter your email to identify your account."}
+                            </p>
+                        </div>
+
+                        <AnimatePresence mode="wait" initial={false}>
+                            {channel === "credentials" ? (
+                                <motion.div
+                                    key="credentials-view"
+                                    initial={{ opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.12, ease: FAST_EASE }}
+                                >
+                                    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                                        {identifierKind === "phone" ? (
+                                            <SmartPhoneInput
+                                                inputId={mode === "join" ? "join-mobile" : "signin-mobile"}
+                                                labelText="Mobile"
+                                                mode={mode}
+                                                isLocked={isFieldLocked}
+                                                accountRecognized={accountRecognized}
+                                                selectedCountry={selectedCountry}
+                                                dialDigits={dialDigits}
+                                                formattedNationalValue={formattedNationalValue}
+                                                countryMenuOpen={countryMenuOpen}
+                                                nationalInputRef={nationalInputRef}
+                                                onToggleMenu={() => setCountryMenuOpen((prev) => !prev)}
+                                                onSelectCountry={handleSelectCountry}
+                                                onNationalChange={handleNationalChange}
+                                                onResetIdentifier={resetIdentifierState}
+                                                onToggleIdentifierKind={toggleIdentifierKind}
+                                            />
+                                        ) : (
+                                            <div>
+                                                <div className="mb-2 flex items-center justify-between">
+                                                    <span
+                                                        id={mode === "join" ? "join-email-label" : "signin-email-label"}
+                                                        className="block text-xs font-medium leading-none text-neutral-300 grayscale select-none light:text-neutral-700"
+                                                    >
+                                                        Email
+                                                    </span>
+                                                    <div className="flex items-center gap-3">
+                                                        {mode === "signin" && accountRecognized && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={resetIdentifierState}
+                                                                className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
+                                                            >
+                                                                Change
+                                                            </button>
+                                                        )}
                                                         <button
                                                             type="button"
-                                                            onClick={resetIdentifierState}
-                                                            className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200"
+                                                            onClick={toggleIdentifierKind}
+                                                            className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
                                                         >
-                                                            Change
+                                                            Use mobile
                                                         </button>
-                                                    )}
-                                                    <button
-                                                        type="button"
-                                                        onClick={toggleIdentifierKind}
-                                                        className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200"
-                                                    >
-                                                        Use mobile
-                                                    </button>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className="relative flex h-12 items-center rounded-[12px] border border-neutral-800/80 transition-colors duration-100 hover:border-neutral-700/80 focus-within:border-neutral-600/80">
-                                                <Mail
-                                                    size={16}
-                                                    strokeWidth={2}
-                                                    aria-hidden="true"
-                                                    className="pointer-events-none absolute left-4 text-neutral-500"
-                                                />
-                                                <input
-                                                    id={
-                                                        mode === "join" ? "join-email" : "signin-email"
-                                                    }
-                                                    name="email"
-                                                    type="email"
-                                                    autoComplete="email"
-                                                    readOnly={isFieldLocked}
-                                                    spellCheck={false}
-                                                    autoCorrect="off"
-                                                    value={email}
-                                                    onChange={(e) => {
-                                                        setEmail(e.target.value);
-                                                        if (accountRecognized) {
-                                                            setAccountRecognized(false);
-                                                            setPassword("");
-                                                        }
-                                                    }}
-                                                    placeholder="name@domain.com"
-                                                    className={`flex h-full w-full items-center rounded-[12px] bg-transparent py-0 pr-4 pl-12 text-sm leading-[1] focus:outline-none ${isFieldLocked
-                                                        ? "text-neutral-400 grayscale"
-                                                        : "text-neutral-100 placeholder:text-neutral-600 placeholder:grayscale"
-                                                        }`}
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    <AnimatePresence initial={false}>
-                                        {(mode === "join" || accountRecognized) && (
-                                            <motion.div
-                                                key="password-field"
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: "auto" }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                transition={{ duration: 0.14, ease: FAST_EASE }}
-                                                className="overflow-hidden"
-                                            >
-                                                <label
-                                                    htmlFor="auth-password"
-                                                    className="mb-2 block text-xs font-medium leading-none text-neutral-300 grayscale select-none"
-                                                >
-                                                    Password
-                                                </label>
-                                                <div className="relative flex h-12 items-center rounded-[12px] border border-neutral-800/80 transition-[border-color] duration-100 ease-out hover:border-neutral-700/80 focus-within:border-neutral-600/80">
-                                                    <Lock
-                                                        size={16}
+                                                <div className="relative flex h-12 items-center rounded-[12px] border border-neutral-700/80 transition-colors duration-100 light:border-neutral-300 not-focus-within:hover:border-neutral-600/80 focus-within:border-neutral-500/80 focus-within:ring-3 focus-within:ring-neutral-600/40 light:not-focus-within:hover:border-neutral-400 light:focus-within:border-neutral-500 light:focus-within:ring-neutral-400/40">
+                                                    <Mail
+                                                        size="1rem"
                                                         strokeWidth={2}
                                                         aria-hidden="true"
-                                                        className="pointer-events-none absolute left-4 text-neutral-500"
+                                                        className="pointer-events-none absolute left-4 text-neutral-400 light:text-neutral-500"
                                                     />
                                                     <input
-                                                        id="auth-password"
-                                                        name="password"
-                                                        type={showPassword ? "text" : "password"}
-                                                        autoComplete={
-                                                            mode === "join"
-                                                                ? "new-password"
-                                                                : "current-password"
-                                                        }
-                                                        autoFocus={mode === "signin" && accountRecognized}
+                                                        id={mode === "join" ? "join-email" : "signin-email"}
+                                                        name="email"
+                                                        aria-labelledby={mode === "join" ? "join-email-label" : "signin-email-label"}
+                                                        type="email"
+                                                        autoComplete="email"
+                                                        readOnly={isFieldLocked}
                                                         spellCheck={false}
                                                         autoCorrect="off"
-                                                        value={password}
-                                                        onChange={(e) => setPassword(e.target.value)}
-                                                        placeholder={
-                                                            mode === "join"
-                                                                ? "At least 8 characters"
-                                                                : "Enter password"
-                                                        }
-                                                        className="flex h-full w-full items-center rounded-[12px] bg-transparent py-0 pr-12 pl-12 text-sm leading-[1] text-neutral-100 placeholder:text-neutral-600 placeholder:grayscale focus:outline-none"
+                                                        value={email}
+                                                        onChange={(e) => {
+                                                            setEmail(e.target.value);
+                                                            if (accountRecognized) {
+                                                                setAccountRecognized(false);
+                                                                setPassword("");
+                                                            }
+                                                        }}
+                                                        placeholder="name@domain.com"
+                                                        style={{ lineHeight: "1.125rem" }}
+                                                        className={`h-full w-full rounded-[12px] bg-transparent py-0 pr-4 pl-12 text-sm align-middle focus:outline-none ${isFieldLocked
+                                                            ? "text-neutral-400 grayscale light:text-neutral-500"
+                                                            : "text-neutral-100 placeholder:text-neutral-500 placeholder:grayscale light:text-neutral-900 light:placeholder:text-neutral-500"
+                                                            }`}
                                                     />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setShowPassword((prev) => !prev)}
-                                                        aria-label={
-                                                            showPassword ? "Hide password" : "Show password"
-                                                        }
-                                                        className="absolute right-3 inline-flex h-8 w-8 items-center justify-center rounded-[12px] text-neutral-400 grayscale select-none transition-colors duration-100 hover:bg-neutral-800/60 hover:text-neutral-200"
-                                                    >
-                                                        {showPassword ? (
-                                                            <EyeOff size={16} strokeWidth={2} />
-                                                        ) : (
-                                                            <Eye size={16} strokeWidth={2} />
-                                                        )}
-                                                    </button>
                                                 </div>
-                                            </motion.div>
+                                            </div>
                                         )}
-                                    </AnimatePresence>
 
-                                    {statusMessage && (
-                                        <p
-                                            role="status"
-                                            className="rounded-[12px] bg-neutral-900/50 px-4 py-3 text-xs text-neutral-300 grayscale"
-                                        >
-                                            {statusMessage}
-                                        </p>
-                                    )}
+                                        <AnimatePresence initial={false}>
+                                            {(mode === "join" || accountRecognized) && (
+                                                <motion.div
+                                                    key="password-field"
+                                                    initial={{ opacity: 0, height: 0 }}
+                                                    animate={{ opacity: 1, height: "auto" }}
+                                                    exit={{ opacity: 0, height: 0 }}
+                                                    transition={{ duration: 0.14, ease: FAST_EASE }}
+                                                    className="-mx-1 -mt-1! mb-4! overflow-hidden px-1 py-1"
+                                                >
+                                                    <div className="mb-2 flex items-center justify-between">
+                                                        <span
+                                                            id="auth-password-label"
+                                                            className="block text-xs font-medium leading-none text-neutral-300 grayscale select-none light:text-neutral-700"
+                                                        >
+                                                            Password
+                                                        </span>
+                                                        {mode === "signin" && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={openForgotPassword}
+                                                                className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
+                                                            >
+                                                                Forgot password?
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    <div className="relative flex h-12 items-center rounded-[12px] border border-neutral-700/80 transition-[border-color] duration-100 ease-out light:border-neutral-300 not-focus-within:hover:border-neutral-600/80 focus-within:border-neutral-500/80 focus-within:ring-3 focus-within:ring-neutral-600/40 light:not-focus-within:hover:border-neutral-400 light:focus-within:border-neutral-500 light:focus-within:ring-neutral-400/40">
+                                                        <Lock
+                                                            size="1rem"
+                                                            strokeWidth={2}
+                                                            aria-hidden="true"
+                                                            className="pointer-events-none absolute left-4 text-neutral-400 light:text-neutral-500"
+                                                        />
+                                                        <input
+                                                            id="auth-password"
+                                                            name="password"
+                                                            aria-labelledby="auth-password-label"
+                                                            type={showPassword ? "text" : "password"}
+                                                            autoComplete={
+                                                                mode === "join"
+                                                                    ? "new-password"
+                                                                    : "current-password"
+                                                            }
+                                                            autoFocus={mode === "signin" && accountRecognized}
+                                                            spellCheck={false}
+                                                            autoCorrect="off"
+                                                            value={password}
+                                                            onChange={(e) => setPassword(e.target.value)}
+                                                            placeholder={
+                                                                mode === "join"
+                                                                    ? "At least 8 characters"
+                                                                    : "Enter password"
+                                                            }
+                                                            style={{ lineHeight: "1.125rem" }}
+                                                            className="flex h-full w-full items-center rounded-[12px] bg-transparent py-0 pr-12 pl-12 text-sm text-neutral-100 placeholder:text-neutral-500 placeholder:grayscale focus:outline-none light:text-neutral-900 light:placeholder:text-neutral-500"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowPassword((prev) => !prev)}
+                                                            aria-label={
+                                                                showPassword ? "Hide password" : "Show password"
+                                                            }
+                                                            className="absolute right-3 inline-flex h-8 w-8 items-center justify-center rounded-[12px] text-neutral-400 grayscale select-none transition-colors duration-100 hover:bg-neutral-800/60 hover:text-neutral-200 light:text-neutral-500 light:hover:bg-neutral-100 light:hover:text-neutral-800"
+                                                        >
+                                                            {showPassword ? (
+                                                                <EyeOff size="1rem" strokeWidth={2} />
+                                                            ) : (
+                                                                <Eye size="1rem" strokeWidth={2} />
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
 
-                                    <motion.button
-                                        type="submit"
-                                        disabled={isSubmitDisallowed}
-                                        aria-disabled={isSubmitDisallowed}
-                                        whileTap={isSubmitDisallowed ? undefined : { scale: 0.985 }}
-                                        transition={{ duration: 0.12, ease: FAST_EASE }}
-                                        className={`mt-3 inline-flex h-12 w-full items-center justify-center rounded-[12px] px-6 text-sm font-semibold leading-none select-none transition-colors duration-100 ${isSubmitDisallowed
-                                            ? "cursor-not-allowed bg-neutral-900/24 text-neutral-600 grayscale"
-                                            : "bg-neutral-800 text-neutral-100 hover:bg-neutral-700 active:bg-neutral-800 hover:text-white active:text-neutral-100"
-                                            }`}
-                                    >
-                                        {mode === "join"
-                                            ? isSubmitting
-                                                ? "Joining..."
-                                                : "Continue"
-                                            : !accountRecognized
-                                                ? isCheckingAccount
-                                                    ? "Checking..."
-                                                    : "Continue"
-                                                : isSubmitting
-                                                    ? "Signing in..."
-                                                    : "Sign In"}
-                                    </motion.button>
-                                </form>
+                                        {statusMessage && (
+                                            <p
+                                                role="status"
+                                                className="rounded-[12px] bg-neutral-800/60 px-4 py-3 text-xs text-neutral-300 grayscale light:bg-neutral-100 light:text-neutral-700"
+                                            >
+                                                {statusMessage}
+                                            </p>
+                                        )}
 
-                                {canShowProviderToggle && (
-                                    <div className="mt-4">
                                         <motion.button
-                                            type="button"
-                                            whileTap={{ scale: 0.985 }}
+                                            type="submit"
+                                            disabled={isSubmitDisallowed}
+                                            aria-disabled={isSubmitDisallowed}
+                                            whileTap={isSubmitDisallowed ? undefined : { scale: 0.985 }}
                                             transition={{ duration: 0.12, ease: FAST_EASE }}
-                                            onClick={() => switchChannel("providers")}
-                                            className="inline-flex h-12 w-full items-center justify-center rounded-[12px] bg-transparent px-6 text-sm font-semibold leading-none text-neutral-300 select-none transition-colors duration-100 hover:bg-neutral-900/60 active:bg-neutral-800/60 hover:text-neutral-200 active:text-neutral-100"
+                                            className={`mt-3 inline-flex h-12 w-full items-center justify-center rounded-[12px] px-6 text-sm font-semibold leading-none select-none transition-colors duration-100 ${isSubmitDisallowed
+                                                ? "cursor-not-allowed bg-transparent text-neutral-600 inset-ring-2 inset-ring-neutral-800 grayscale light:text-neutral-400 light:inset-ring-neutral-200"
+                                                : "bg-neutral-700 text-neutral-100 hover:bg-neutral-600 active:bg-neutral-800 hover:text-white active:text-neutral-100 light:bg-neutral-300 light:text-neutral-900 light:hover:bg-neutral-400 light:hover:text-neutral-900 light:active:bg-neutral-500 light:active:text-neutral-950"
+                                                }`}
                                         >
-                                            Continue with third-party
+                                            {mode === "join"
+                                                ? isSubmitting
+                                                    ? "Joining..."
+                                                    : "Continue"
+                                                : !accountRecognized
+                                                    ? isCheckingAccount
+                                                        ? "Checking..."
+                                                        : "Continue"
+                                                    : isSubmitting
+                                                        ? "Signing in..."
+                                                        : "Sign In"}
                                         </motion.button>
-                                    </div>
-                                )}
-                            </motion.div>
-                        ) : (
-                            <ThirdPartyProviders
-                                statusMessage={statusMessage}
-                                onSelectProvider={handleThirdPartyProvider}
-                                onBackToCredentials={() => switchChannel("credentials")}
-                            />
-                        )}
-                    </AnimatePresence>
-                </motion.div>
+                                    </form>
 
-                {/* Bottom switcher & Foot Registration */}
-                <AuthRegistrationFooter
-                    mode={mode}
-                    year={year}
-                    onSwitchMode={switchMode}
-                />
-            </section>
-        </div>
+                                    {canShowProviderToggle && (
+                                        <div className="mt-4">
+                                            <motion.button
+                                                type="button"
+                                                whileTap={{ scale: 0.985 }}
+                                                transition={{ duration: 0.12, ease: FAST_EASE }}
+                                                onClick={() => switchChannel("providers")}
+                                                className="inline-flex h-12 w-full items-center justify-center rounded-[12px] bg-transparent px-6 text-sm font-semibold leading-none text-neutral-300 select-none transition-colors duration-100 hover:bg-neutral-800/60 active:bg-neutral-700/60 hover:text-neutral-200 active:text-neutral-100 light:text-neutral-700 light:hover:bg-neutral-100 light:active:bg-neutral-200/70 light:active:text-neutral-900 light:hover:text-neutral-900"
+                                            >
+                                                Continue with third-party
+                                            </motion.button>
+                                        </div>
+                                    )}
+                                </motion.div>
+                            ) : channel === "providers" ? (
+                                <ThirdPartyProviders
+                                    statusMessage={statusMessage}
+                                    onSelectProvider={handleThirdPartyProvider}
+                                    onBackToCredentials={() => switchChannel("credentials")}
+                                />
+                            ) : (
+                                <ForgotPassword
+                                    step={forgotStep}
+                                    isBusy={isForgotBusy}
+                                    statusMessage={statusMessage}
+                                    resendSeconds={resendSeconds}
+                                    onSendCode={handleSendResetCode}
+                                    onVerifyCode={handleVerifyCode}
+                                    onConfirm={handleConfirmReset}
+                                    onBack={closeForgotPassword}
+                                />
+                            )}
+                        </AnimatePresence>
+                    </motion.div>
+
+                    <AuthRegistrationFooter
+                        mode={mode}
+                        year={year}
+                        onSwitchMode={switchMode}
+                    />
+                </section>
+            </div>
+        </MotionConfig>
     );
 }

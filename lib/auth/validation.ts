@@ -1,7 +1,11 @@
 import { COUNTRY_OPTIONS, type CountryOption } from "@/constants/countries";
 
+// Longest dial code first (so "1876" beats "1"); for countries sharing the
+// same dial code, the one flagged `primary` wins (US for "1", RU for "7", ...).
 const SORTED_BY_DIAL = [...COUNTRY_OPTIONS].sort(
-    (a, b) => b.dialCode.length - a.dialCode.length
+    (a, b) =>
+        b.dialCode.length - a.dialCode.length ||
+        Number(Boolean(b.primary)) - Number(Boolean(a.primary))
 );
 
 export const FALLBACK_COUNTRY: CountryOption =

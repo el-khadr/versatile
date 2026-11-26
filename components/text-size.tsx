@@ -4,12 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 export type TextSize = "small" | "default" | "large" | "xlarge";
 
-export const TEXT_SIZE_OPTIONS: { value: TextSize; label: string }[] = [
-    { value: "small", label: "Small" },
-    { value: "default", label: "Default" },
-    { value: "large", label: "Large" },
-    { value: "xlarge", label: "Extra large" },
-];
+export const TEXT_SIZES: readonly TextSize[] = ["small", "default", "large", "xlarge"];
 
 const TEXT_SIZE_STORAGE_KEY = "versatile-text-size";
 const TEXT_SIZE_CHANGE_EVENT = "versatile-text-size-change";

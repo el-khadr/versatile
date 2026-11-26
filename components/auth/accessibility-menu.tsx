@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
-import { TEXT_SIZE_OPTIONS, useTextSize } from "@/components/text-size";
+import { TEXT_SIZES, useTextSize } from "@/components/text-size";
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -18,11 +20,10 @@ export function AccessibilityMenu() {
     const wrapperRef = useRef<HTMLDivElement | null>(null);
     const buttonRef = useRef<HTMLButtonElement | null>(null);
     const panelId = useId();
+    const t = useTranslations("Accessibility");
     const { textSize, setTextSize } = useTextSize();
 
-    const currentSizeLabel =
-        TEXT_SIZE_OPTIONS.find((option) => option.value === textSize)?.label ??
-        "Default";
+    const currentSizeLabel = t(`textSize.${textSize}`);
 
     useEffect(() => {
         if (!open) return;
@@ -53,7 +54,7 @@ export function AccessibilityMenu() {
     }, [open]);
 
     return (
-        <div ref={wrapperRef} className="relative ml-auto">
+        <div ref={wrapperRef} className="relative ms-auto">
             <button
                 ref={buttonRef}
                 type="button"
@@ -64,7 +65,7 @@ export function AccessibilityMenu() {
                 className={`select-none transition-colors duration-100 hover:text-neutral-300 light:hover:text-neutral-700 ${open ? "text-neutral-300 light:text-neutral-700" : ""
                     }`}
             >
-                Accessibility
+                {t("title")}
             </button>
 
             <AnimatePresence initial={false}>
@@ -73,28 +74,27 @@ export function AccessibilityMenu() {
                         key="accessibility-panel"
                         id={panelId}
                         role="dialog"
-                        aria-label="Accessibility"
+                        aria-label={t("title")}
                         initial={{ opacity: 0, scale: 0.96, y: 4 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96, y: 4 }}
                         transition={{ duration: 0.12, ease: FAST_EASE }}
-                        style={{ transformOrigin: "bottom right" }}
-                        className="absolute right-0 bottom-full z-30 mb-3 w-64 max-w-[calc(100vw-3rem)] space-y-4 rounded-[12px] border border-neutral-700/80 bg-neutral-800 p-3 shadow-lg select-none light:border-neutral-300 light:bg-neutral-100"
+                        className="absolute end-0 bottom-full z-30 mb-3 w-64 max-w-[calc(100vw-3rem)] origin-bottom-right rtl:origin-bottom-left space-y-4 rounded-[12px] border border-neutral-700/80 bg-neutral-800 p-3 shadow-lg select-none light:border-neutral-300 light:bg-neutral-100"
                     >
                         <p className="text-xs font-medium leading-none text-neutral-200 light:text-neutral-800">
-                            Accessibility
+                            {t("title")}
                         </p>
 
                         <div>
                             <span className={`mb-1.5 block ${SECTION_LABEL}`}>
-                                Theme
+                                {t("theme.label")}
                             </span>
                             <ThemeSwitcher stretch />
                         </div>
 
                         <div>
                             <div className="mb-1.5 flex items-center justify-between">
-                                <span className={SECTION_LABEL}>Text size</span>
+                                <span className={SECTION_LABEL}>{t("textSize.label")}</span>
                                 <span
                                     aria-live="polite"
                                     className={`${SECTION_LABEL} text-neutral-500 light:text-neutral-500`}
@@ -104,11 +104,12 @@ export function AccessibilityMenu() {
                             </div>
                             <div
                                 role="group"
-                                aria-label="Text size"
+                                aria-label={t("textSize.label")}
                                 className="flex w-full items-center gap-0.5 rounded-[12px] border border-neutral-700/60 bg-neutral-900/50 p-0.5 text-xs light:border-neutral-300 light:bg-neutral-200/60"
                             >
-                                {TEXT_SIZE_OPTIONS.map(({ value, label }, index) => {
+                                {TEXT_SIZES.map((value, index) => {
                                     const isSelected = textSize === value;
+                                    const label = t(`textSize.${value}`);
                                     return (
                                         <button
                                             key={value}
@@ -132,6 +133,13 @@ export function AccessibilityMenu() {
                                     );
                                 })}
                             </div>
+                        </div>
+
+                        <div>
+                            <span className={`mb-1.5 block ${SECTION_LABEL}`}>
+                                {t("language.label")}
+                            </span>
+                            <LanguageSwitcher />
                         </div>
                     </motion.div>
                 )}

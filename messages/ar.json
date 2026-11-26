@@ -1,0 +1,115 @@
+{
+  "Metadata": {
+    "siteTitle": "Versatile",
+    "description": "اكتشف المواهب وشاركها على Versatile.",
+    "join": "انضم",
+    "signin": "تسجيل الدخول"
+  },
+  "Common": {
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loading": "جارٍ التحميل"
+  },
+  "Auth": {
+    "sectionLabel": {
+      "join": "الانضمام إلى Versatile",
+      "signin": "تسجيل الدخول إلى Versatile"
+    },
+    "title": {
+      "join": "انضم",
+      "signin": "تسجيل الدخول",
+      "reset": "إعادة تعيين كلمة المرور"
+    },
+    "subtitle": {
+      "join": "اختر الجوال أو البريد الإلكتروني للانضمام إلى Versatile.",
+      "signinPassword": "أدخل كلمة المرور للمتابعة.",
+      "signinPhone": "أدخل رقم جوالك لتحديد حسابك.",
+      "signinEmail": "أدخل بريدك الإلكتروني لتحديد حسابك.",
+      "providers": "تابع عبر مزوّد خارجي.",
+      "resetRequest": "سنرسل رمز إعادة التعيين إلى {identifier}.",
+      "resetCode": "أدخل الرمز المكوّن من 6 أرقام المُرسل إلى {identifier}.",
+      "resetPassword": "اختر كلمة مرور جديدة."
+    },
+    "fields": {
+      "mobile": "الجوال",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "name@domain.com",
+      "password": "كلمة المرور",
+      "newPasswordPlaceholder": "8 أحرف على الأقل",
+      "passwordPlaceholder": "أدخل كلمة المرور"
+    },
+    "actions": {
+      "continue": "متابعة",
+      "joining": "جارٍ الانضمام...",
+      "checking": "جارٍ التحقق...",
+      "signIn": "تسجيل الدخول",
+      "signingIn": "جارٍ تسجيل الدخول...",
+      "change": "تغيير",
+      "useMobile": "استخدم الجوال",
+      "forgotPassword": "نسيت كلمة المرور؟",
+      "continueWithThirdParty": "المتابعة عبر مزوّد خارجي"
+    },
+    "status": {
+      "joined": "تم الانضمام ({contact}).",
+      "signedIn": "تم تسجيل الدخول بنجاح.",
+      "providerReady": "المزوّد الخارجي جاهز: {provider}.",
+      "resetCodeSent": "تم إرسال رمز إعادة التعيين إلى {identifier}.",
+      "passwordUpdated": "تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة."
+    }
+  },
+  "Phone": {
+    "useEmail": "استخدم البريد",
+    "change": "تغيير",
+    "selectCountry": "اختيار الدولة",
+    "searchPlaceholder": "ابحث بالدولة أو الرمز أو مفتاح الاتصال...",
+    "searchLabel": "بحث عن دولة",
+    "countries": "الدول",
+    "noResults": "لا توجد نتائج"
+  },
+  "ForgotPassword": {
+    "sendCode": "إرسال رمز إعادة التعيين",
+    "sending": "جارٍ الإرسال...",
+    "codeLabel": "رمز التحقق",
+    "codePlaceholder": "رمز من 6 أرقام",
+    "resendIn": "إعادة الإرسال بعد {seconds} ث",
+    "resend": "إعادة الإرسال",
+    "newPassword": "كلمة المرور الجديدة",
+    "newPasswordPlaceholder": "8 أحرف على الأقل",
+    "reset": "إعادة تعيين كلمة المرور",
+    "resetting": "جارٍ إعادة التعيين...",
+    "back": "العودة إلى تسجيل الدخول"
+  },
+  "Providers": {
+    "continueWith": "المتابعة عبر {provider}",
+    "continueWithPhoneOrEmail": "المتابعة بالجوال أو البريد الإلكتروني"
+  },
+  "Footer": {
+    "alreadyJoined": "لديك حساب بالفعل؟",
+    "signIn": "تسجيل الدخول",
+    "newToVersatile": "جديد في Versatile؟",
+    "join": "انضم",
+    "copyright": "© {year} Versatile",
+    "terms": "الشروط",
+    "privacy": "الخصوصية",
+    "security": "الأمان"
+  },
+  "Accessibility": {
+    "title": "إمكانية الوصول",
+    "theme": {
+      "label": "المظهر",
+      "dark": "داكن",
+      "light": "فاتح",
+      "device": "الجهاز"
+    },
+    "textSize": {
+      "label": "حجم النص",
+      "small": "صغير",
+      "default": "افتراضي",
+      "large": "كبير",
+      "xlarge": "كبير جداً"
+    },
+    "language": {
+      "label": "اللغة"
+    }
+  }
+}

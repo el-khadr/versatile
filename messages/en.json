@@ -1,0 +1,115 @@
+{
+  "Metadata": {
+    "siteTitle": "Versatile",
+    "description": "Discover and share talent on Versatile.",
+    "join": "Join",
+    "signin": "Sign in"
+  },
+  "Common": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loading": "Loading"
+  },
+  "Auth": {
+    "sectionLabel": {
+      "join": "Join Versatile",
+      "signin": "Sign in to Versatile"
+    },
+    "title": {
+      "join": "Join",
+      "signin": "Sign in",
+      "reset": "Reset password"
+    },
+    "subtitle": {
+      "join": "Choose mobile or email to join Versatile.",
+      "signinPassword": "Enter your password to continue.",
+      "signinPhone": "Enter your mobile number to identify your account.",
+      "signinEmail": "Enter your email to identify your account.",
+      "providers": "Continue with a third-party provider.",
+      "resetRequest": "We'll send a reset code to {identifier}.",
+      "resetCode": "Enter the 6-digit code sent to {identifier}.",
+      "resetPassword": "Choose a new password."
+    },
+    "fields": {
+      "mobile": "Mobile",
+      "email": "Email",
+      "emailPlaceholder": "name@domain.com",
+      "password": "Password",
+      "newPasswordPlaceholder": "At least 8 characters",
+      "passwordPlaceholder": "Enter password"
+    },
+    "actions": {
+      "continue": "Continue",
+      "joining": "Joining...",
+      "checking": "Checking...",
+      "signIn": "Sign In",
+      "signingIn": "Signing in...",
+      "change": "Change",
+      "useMobile": "Use mobile",
+      "forgotPassword": "Forgot password?",
+      "continueWithThirdParty": "Continue with third-party"
+    },
+    "status": {
+      "joined": "Joined ({contact}).",
+      "signedIn": "Signed in successfully.",
+      "providerReady": "Third-party provider ready: {provider}.",
+      "resetCodeSent": "Reset code sent to {identifier}.",
+      "passwordUpdated": "Password updated. Sign in with your new password."
+    }
+  },
+  "Phone": {
+    "useEmail": "Use email",
+    "change": "Change",
+    "selectCountry": "Select country",
+    "searchPlaceholder": "Search country, code, or dial...",
+    "searchLabel": "Search country",
+    "countries": "Countries",
+    "noResults": "No results"
+  },
+  "ForgotPassword": {
+    "sendCode": "Send reset code",
+    "sending": "Sending...",
+    "codeLabel": "Verification code",
+    "codePlaceholder": "6-digit code",
+    "resendIn": "Resend in {seconds}s",
+    "resend": "Resend",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "At least 8 characters",
+    "reset": "Reset password",
+    "resetting": "Resetting...",
+    "back": "Back to sign in"
+  },
+  "Providers": {
+    "continueWith": "Continue with {provider}",
+    "continueWithPhoneOrEmail": "Continue with phone or email"
+  },
+  "Footer": {
+    "alreadyJoined": "Already joined?",
+    "signIn": "Sign In",
+    "newToVersatile": "New to Versatile?",
+    "join": "Join",
+    "copyright": "© {year} Versatile",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "security": "Security"
+  },
+  "Accessibility": {
+    "title": "Accessibility",
+    "theme": {
+      "label": "Theme",
+      "dark": "Dark",
+      "light": "Light",
+      "device": "Device"
+    },
+    "textSize": {
+      "label": "Text size",
+      "small": "Small",
+      "default": "Default",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "language": {
+      "label": "Language"
+    }
+  }
+}

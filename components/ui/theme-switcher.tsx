@@ -1,16 +1,16 @@
 "use client";
 
 import { Laptop, Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTheme, type ThemePreference } from "@/components/theme-provider";
 
 const THEME_OPTIONS: {
     value: ThemePreference;
-    label: string;
     icon: typeof Moon;
 }[] = [
-        { value: "dark", label: "Dark", icon: Moon },
-        { value: "light", label: "Light", icon: Sun },
-        { value: "device", label: "Device", icon: Laptop },
+        { value: "dark", icon: Moon },
+        { value: "light", icon: Sun },
+        { value: "device", icon: Laptop },
     ];
 
 export function ThemeSwitcher({
@@ -21,18 +21,19 @@ export function ThemeSwitcher({
     /** Full-width segmented control (used inside the accessibility panel). */
     stretch?: boolean;
 }) {
+    const t = useTranslations("Accessibility.theme");
     const { theme, setTheme } = useTheme();
 
     return (
         <div
             role="group"
-            aria-label="Theme mode"
+            aria-label={t("label")}
             className={`items-center gap-0.5 rounded-[12px] border p-0.5 text-xs ${stretch
                 ? "flex w-full border-neutral-700/60 bg-neutral-900/50 light:border-neutral-300 light:bg-neutral-200/60"
                 : "inline-flex border-neutral-700/60 bg-neutral-800/60 light:border-neutral-200 light:bg-neutral-100"
                 } ${className}`}
         >
-            {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
+            {THEME_OPTIONS.map(({ value, icon: Icon }) => {
                 const isSelected = theme === value;
                 return (
                     <button
@@ -46,7 +47,7 @@ export function ThemeSwitcher({
                             }`}
                     >
                         <Icon size="0.75rem" strokeWidth={1.75} aria-hidden="true" />
-                        <span>{label}</span>
+                        <span>{t(value)}</span>
                     </button>
                 );
             })}

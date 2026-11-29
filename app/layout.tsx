@@ -1,23 +1,35 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Readex_Pro } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LOCALE_META } from "@/i18n/config";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
+// Fonts are self-hosted (app/fonts) instead of fetched from Google at build/dev time:
+// - no network dependency, and no local() fallback faces (adjustFontFallback: false), so rendering
+//   never depends on which fonts are installed on the device;
+// - Next serves them from /_next/static/media with a long-lived immutable cache header in production,
+//   so each font is downloaded once per version, not on every visit.
+// next/font evaluates these options at build time, so values must be written literally (no constants).
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
+  preload: true,
   adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" }],
 });
 
-const readexArabic = Readex_Pro({
-  subsets: ["arabic"],
+const readexArabic = localFont({
+  src: "./fonts/readex-pro-arabic-wght-normal.woff2",
+  weight: "160 700",
   variable: "--font-arabic",
   display: "swap",
-  preload: false,
+  preload: true,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC" }],
 });
 
 export const instant = false;
@@ -27,10 +39,14 @@ const FONT_STACK =
 
 const DEFAULT_THEME = "device" as const;
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
   display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" }],
 });
 
 // Runs before first paint so there is never a wrong-theme flash.

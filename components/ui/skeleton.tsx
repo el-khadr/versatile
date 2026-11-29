@@ -1,18 +1,20 @@
 import type { HTMLAttributes } from "react";
 
-type SkeletonRadius = "sm" | "md" | "lg" | "full";
+type SkeletonRadius = "none" | "sm" | "md" | "lg" | "xl" | "full";
 
 type SkeletonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
-    /** Matches the radii used across the UI (6 / 8 / 12px / pill) */
+    /** Matches the radii used across the UI (6 / 8 / 12 / 24px / pill) */
     radius?: SkeletonRadius;
     /** Sits inside a line of text so the real line-height is preserved */
     inline?: boolean;
 };
 
 const RADIUS: Record<SkeletonRadius, string> = {
+    none: "rounded-none",
     sm: "rounded-[6px]",
     md: "rounded-[8px]",
     lg: "rounded-[12px]",
+    xl: "rounded-[24px]",
     full: "rounded-full",
 };
 

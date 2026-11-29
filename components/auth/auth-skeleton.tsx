@@ -9,15 +9,6 @@ type AuthSkeletonProps = {
     mode: "join" | "signin";
 };
 
-/** Outlined control (same border colors as the real inputs) with skeleton content inside */
-function FieldShell({ children }: { children: React.ReactNode }) {
-    return (
-        <div className="flex h-12 w-full items-center rounded-[12px] border border-neutral-700/80 light:border-neutral-300">
-            {children}
-        </div>
-    );
-}
-
 function FieldLabelRow() {
     return (
         <div className="mb-2 flex items-center justify-between">
@@ -28,10 +19,10 @@ function FieldLabelRow() {
 }
 
 /**
- * Loading state for the join / sign-in pages.
+ * Loading state for the join / sign-in pages (flat blocks, no borders or shadows).
  * Mirrors the layout of AuthSplitShell (same wrappers, spacing and control
  * heights) so nothing jumps when the real page replaces it.
- * The footer is static, so the real one is rendered (no placeholder).
+ * The footer links stay real; only its "already joined / new here" row is a skeleton.
  * Keep it in sync with components/auth/auth-split-shell.tsx.
  */
 export function AuthSkeleton({ mode }: AuthSkeletonProps) {
@@ -49,13 +40,13 @@ export function AuthSkeleton({ mode }: AuthSkeletonProps) {
                     className="absolute top-6 start-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60"
                 >
                     <span className="inline-flex items-center justify-center">
-                        <Logo size={16} className="text-neutral-400 light:text-neutral-500" />
+                        <Logo size={16} className="text-neutral-100 light:text-neutral-900" />
                     </span>
                 </header>
 
                 <div aria-hidden="true" className="my-auto py-12">
                     {/* Title + subtitle */}
-                    <div className="mb-8 space-y-1.5">
+                    <div className="mb-8 space-y-2">
                         <h1 className="text-[1.5rem] font-bold leading-tight">
                             <Skeleton inline radius="md" className="h-[0.8em] w-28" />
                         </h1>
@@ -68,11 +59,7 @@ export function AuthSkeleton({ mode }: AuthSkeletonProps) {
                         {/* Mobile field */}
                         <div>
                             <FieldLabelRow />
-                            <FieldShell>
-                                <Skeleton radius="md" className="ms-1.5 h-9 w-[4.5rem] shrink-0" />
-                                <span className="mx-1 h-5 w-px shrink-0 bg-neutral-700 light:bg-neutral-300" />
-                                <Skeleton className="ms-2 h-3.5 w-36 max-w-[50%]" />
-                            </FieldShell>
+                            <Skeleton radius="lg" className="h-12 w-full" />
                         </div>
 
                         {/* Password field (join only, as in the real page) */}
@@ -81,17 +68,12 @@ export function AuthSkeleton({ mode }: AuthSkeletonProps) {
                                 <div className="mb-2 flex items-center justify-between">
                                     <Skeleton className="h-3 w-16" />
                                 </div>
-                                <FieldShell>
-                                    <Skeleton className="ms-4 size-4" />
-                                    <Skeleton className="ms-4 h-3.5 w-32 max-w-[50%]" />
-                                </FieldShell>
+                                <Skeleton radius="lg" className="h-12 w-full" />
                             </div>
                         )}
 
-                        {/* Primary button: same look as the real disabled state */}
-                        <div className="mt-3 flex h-12 w-full items-center justify-center rounded-[12px] inset-ring-2 inset-ring-neutral-800 light:inset-ring-neutral-200">
-                            <Skeleton className="h-3 w-16" />
-                        </div>
+                        {/* Primary button */}
+                        <Skeleton radius="lg" className="mt-3 h-12 w-full" />
                     </div>
 
                     {/* Third-party providers button */}
@@ -100,7 +82,7 @@ export function AuthSkeleton({ mode }: AuthSkeletonProps) {
                     </div>
                 </div>
 
-                <AuthRegistrationFooter mode={mode} onSwitchMode={() => {}} />
+                <AuthRegistrationFooter mode={mode} loading onSwitchMode={() => { }} />
             </section>
         </div>
     );

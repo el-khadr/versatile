@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AccessibilityMenu } from "@/components/auth/accessibility-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const FALLBACK_YEAR = 2026;
 
@@ -25,12 +26,15 @@ function useCurrentYear(override?: number) {
 type AuthRegistrationFooterProps = {
     mode: "join" | "signin";
     year?: number;
+    /** Shows a skeleton in place of the "already joined / new here" row */
+    loading?: boolean;
     onSwitchMode: (nextMode: "join" | "signin") => void;
 };
 
 export function AuthRegistrationFooter({
     mode,
     year,
+    loading = false,
     onSwitchMode,
 }: AuthRegistrationFooterProps) {
     const t = useTranslations("Footer");
@@ -38,7 +42,12 @@ export function AuthRegistrationFooter({
     return (
         <footer className="space-y-3 pt-6 text-xs text-neutral-400 light:text-neutral-600 grayscale">
             <div>
-                {mode === "join" ? (
+                {loading ? (
+                    <div aria-hidden="true" className="flex h-6 items-center gap-3">
+                        <Skeleton className="h-3 w-32" />
+                        <Skeleton className="h-3 w-10" />
+                    </div>
+                ) : mode === "join" ? (
                     <p>
                         {t("alreadyJoined")}{" "}
                         <button

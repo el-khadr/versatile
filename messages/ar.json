@@ -3,7 +3,8 @@
     "siteTitle": "Versatile",
     "description": "اكتشف المواهب وشاركها على Versatile.",
     "join": "انضم",
-    "signin": "تسجيل الدخول"
+    "signin": "تسجيل الدخول",
+    "explore": "استكشاف"
   },
   "Common": {
     "showPassword": "إظهار كلمة المرور",
@@ -92,6 +93,108 @@
     "terms": "الشروط",
     "privacy": "الخصوصية",
     "security": "الأمان"
+  },
+  "Explore": {
+    "title": "استكشاف",
+    "subtitle": "أعمال حقيقية من أشخاص حقيقيين.",
+    "empty": {
+      "title": "لا شيء هنا بعد",
+      "body": "ستظهر هنا بطاقات العرض الجديدة فور نشرها."
+    },
+    "error": {
+      "title": "تعذّر تحميل العرض",
+      "body": "حدث خطأ ما. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة"
+    }
+  },
+  "Showcase": {
+    "inviteCoffee": "دعوة لقهوة",
+    "updated": "آخر تحديث {date}",
+    "moreProofs": "{count, plural, zero {} one {دليل إضافي واحد} two {دليلان إضافيان} few {+# أدلة إضافية} many {+# دليلاً إضافياً} other {+# دليل إضافي}}",
+    "previousProof": "الدليل السابق",
+    "nextProof": "الدليل التالي",
+    "save": "حفظ",
+    "share": "مشاركة",
+    "play": "تشغيل",
+    "pause": "إيقاف مؤقت",
+    "mute": "كتم الصوت",
+    "unmute": "تشغيل الصوت",
+    "seek": "التنقل في المقطع",
+    "openLink": "فتح الرابط",
+    "slide": "{current} من {total}",
+    "proofCount": "{count, plural, zero {} one {دليل واحد} two {دليلان} few {# أدلة} many {# دليلاً} other {# دليل}}",
+    "proof": {
+      "link": "رابط",
+      "image": "صورة",
+      "video": "فيديو",
+      "audio": "صوت",
+      "update": "تحديث"
+    }
+  },
+  "Nav": {
+    "label": "التنقل الرئيسي",
+    "explore": "استكشاف",
+    "search": "بحث",
+    "create": "إنشاء",
+    "soon": "(قريباً)"
+  },
+  "Feed": {
+    "label": "تغذية بطاقات العرض",
+    "previous": "المنشور السابق",
+    "next": "المنشور التالي"
+  },
+  "Account": {
+    "menuLabel": "قائمة الحساب",
+    "viewProfile": "عرض الملف الشخصي",
+    "settings": "الإعدادات",
+    "help": "المساعدة",
+    "security": "الأمان",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الاستخدام",
+    "signOut": "تسجيل الخروج"
+  },
+  "Settings": {
+    "title": "الإعدادات",
+    "close": "إغلاق",
+    "tabsLabel": "أقسام الإعدادات",
+    "tabs": {
+      "account": "الحساب",
+      "appearance": "المظهر",
+      "accessibility": "إمكانية الوصول",
+      "privacy": "الخصوصية والأمان"
+    },
+    "account": {
+      "displayName": "الاسم المعروض",
+      "username": "اسم المستخدم",
+      "mobile": "الجوال",
+      "email": "البريد الإلكتروني",
+      "edit": "تعديل",
+      "notSet": "غير محدد",
+      "hint": "يصبح التعديل متاحاً بعد ربط الحساب."
+    },
+    "accessibility": {
+      "motionTitle": "الحركة",
+      "motionBody": "تتبع الحركة وتشغيل الفيديو التلقائي إعداد جهازك لتقليل الحركة."
+    },
+    "privacy": {
+      "policies": "السياسات",
+      "privacy": "سياسة الخصوصية",
+      "terms": "شروط الاستخدام",
+      "security": "الأمان",
+      "more": "تتوفر خيارات أمان إضافية، مثل الجلسات وتصدير البيانات، بعد ربط الحساب."
+    }
+  },
+  "Skills": {
+    "software": "البرمجة",
+    "design": "التصميم",
+    "motion": "الموشن",
+    "photography": "التصوير",
+    "video": "الفيديو",
+    "audio": "الصوتيات",
+    "music": "الموسيقى",
+    "writing": "الكتابة",
+    "crafts": "الحِرف اليدوية",
+    "engineering": "الهندسة"
   },
   "Accessibility": {
     "title": "إمكانية الوصول",

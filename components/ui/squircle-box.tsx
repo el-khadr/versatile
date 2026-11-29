@@ -15,7 +15,7 @@ export function SquircleBox({
     className = "",
     interactive = false,
 }: SquircleBoxProps) {
-    const baseClass = `rounded-[22px] border border-neutral-800/90 bg-neutral-900/85 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ${className}`;
+    const baseClass = `rounded-[24px] border border-neutral-800/90 bg-neutral-900/85 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ${className}`;
 
     if (!interactive) {
         return <div className={baseClass}>{children}</div>;

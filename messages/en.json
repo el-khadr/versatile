@@ -3,7 +3,8 @@
     "siteTitle": "Versatile",
     "description": "Discover and share talent on Versatile.",
     "join": "Join",
-    "signin": "Sign in"
+    "signin": "Sign in",
+    "explore": "Explore"
   },
   "Common": {
     "showPassword": "Show password",
@@ -92,6 +93,108 @@
     "terms": "Terms",
     "privacy": "Privacy",
     "security": "Security"
+  },
+  "Explore": {
+    "title": "Explore",
+    "subtitle": "Real work from real people.",
+    "empty": {
+      "title": "Nothing here yet",
+      "body": "New showcase cards will appear here as soon as they are published."
+    },
+    "error": {
+      "title": "Couldn't load the showcase",
+      "body": "Something went wrong. Please try again.",
+      "retry": "Try again"
+    }
+  },
+  "Showcase": {
+    "inviteCoffee": "Invite for coffee",
+    "updated": "Updated {date}",
+    "moreProofs": "{count, plural, one {+# more proof} other {+# more proofs}}",
+    "previousProof": "Previous proof",
+    "nextProof": "Next proof",
+    "save": "Save",
+    "share": "Share",
+    "play": "Play",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "seek": "Seek",
+    "openLink": "Open link",
+    "slide": "{current} of {total}",
+    "proofCount": "{count, plural, one {# proof} other {# proofs}}",
+    "proof": {
+      "link": "Link",
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "update": "Update"
+    }
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "explore": "Explore",
+    "search": "Search",
+    "create": "Create",
+    "soon": "(coming soon)"
+  },
+  "Feed": {
+    "label": "Showcase feed",
+    "previous": "Previous post",
+    "next": "Next post"
+  },
+  "Account": {
+    "menuLabel": "Account menu",
+    "viewProfile": "View profile",
+    "settings": "Settings",
+    "help": "Help",
+    "security": "Security",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
+    "signOut": "Sign out"
+  },
+  "Settings": {
+    "title": "Settings",
+    "close": "Close",
+    "tabsLabel": "Settings sections",
+    "tabs": {
+      "account": "Account",
+      "appearance": "Appearance",
+      "accessibility": "Accessibility",
+      "privacy": "Privacy and security"
+    },
+    "account": {
+      "displayName": "Display name",
+      "username": "Username",
+      "mobile": "Mobile",
+      "email": "Email",
+      "edit": "Edit",
+      "notSet": "Not set",
+      "hint": "Editing becomes available once your account is connected."
+    },
+    "accessibility": {
+      "motionTitle": "Motion",
+      "motionBody": "Animations and video autoplay follow your device's reduced-motion setting."
+    },
+    "privacy": {
+      "policies": "Policies",
+      "privacy": "Privacy policy",
+      "terms": "Terms of service",
+      "security": "Security",
+      "more": "More security options, such as sessions and data export, arrive with the account connection."
+    }
+  },
+  "Skills": {
+    "software": "Software",
+    "design": "Design",
+    "motion": "Motion",
+    "photography": "Photography",
+    "video": "Video",
+    "audio": "Audio",
+    "music": "Music",
+    "writing": "Writing",
+    "crafts": "Crafts",
+    "engineering": "Engineering"
   },
   "Accessibility": {
     "title": "Accessibility",

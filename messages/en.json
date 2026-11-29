@@ -1,0 +1,218 @@
+{
+  "Metadata": {
+    "siteTitle": "Versatile",
+    "description": "Discover and share talent on Versatile.",
+    "join": "Join",
+    "signin": "Sign in",
+    "explore": "Explore"
+  },
+  "Common": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loading": "Loading"
+  },
+  "Auth": {
+    "sectionLabel": {
+      "join": "Join Versatile",
+      "signin": "Sign in to Versatile"
+    },
+    "title": {
+      "join": "Join",
+      "signin": "Sign in",
+      "reset": "Reset password"
+    },
+    "subtitle": {
+      "join": "Choose mobile or email to join Versatile.",
+      "signinPassword": "Enter your password to continue.",
+      "signinPhone": "Enter your mobile number to identify your account.",
+      "signinEmail": "Enter your email to identify your account.",
+      "providers": "Continue with a third-party provider.",
+      "resetRequest": "We'll send a reset code to {identifier}.",
+      "resetCode": "Enter the 6-digit code sent to {identifier}.",
+      "resetPassword": "Choose a new password."
+    },
+    "fields": {
+      "mobile": "Mobile",
+      "email": "Email",
+      "emailPlaceholder": "name@domain.com",
+      "password": "Password",
+      "newPasswordPlaceholder": "At least 8 characters",
+      "passwordPlaceholder": "Enter password"
+    },
+    "actions": {
+      "continue": "Continue",
+      "joining": "Joining...",
+      "checking": "Checking...",
+      "signIn": "Sign In",
+      "signingIn": "Signing in...",
+      "change": "Change",
+      "useMobile": "Use mobile",
+      "forgotPassword": "Forgot password?",
+      "continueWithThirdParty": "Continue with third-party"
+    },
+    "status": {
+      "joined": "Joined ({contact}).",
+      "signedIn": "Signed in successfully.",
+      "providerReady": "Third-party provider ready: {provider}.",
+      "resetCodeSent": "Reset code sent to {identifier}.",
+      "passwordUpdated": "Password updated. Sign in with your new password."
+    }
+  },
+  "Phone": {
+    "useEmail": "Use email",
+    "change": "Change",
+    "selectCountry": "Select country",
+    "searchPlaceholder": "Search country, code, or dial...",
+    "searchLabel": "Search country",
+    "countries": "Countries",
+    "noResults": "No results"
+  },
+  "ForgotPassword": {
+    "sendCode": "Send reset code",
+    "sending": "Sending...",
+    "codeLabel": "Verification code",
+    "codePlaceholder": "6-digit code",
+    "resendIn": "Resend in {seconds}s",
+    "resend": "Resend",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "At least 8 characters",
+    "reset": "Reset password",
+    "resetting": "Resetting...",
+    "back": "Back to sign in"
+  },
+  "Providers": {
+    "continueWith": "Continue with {provider}",
+    "continueWithPhoneOrEmail": "Continue with phone or email"
+  },
+  "Footer": {
+    "alreadyJoined": "Already joined?",
+    "signIn": "Sign In",
+    "newToVersatile": "New to Versatile?",
+    "join": "Join",
+    "copyright": "© {year} Versatile",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "security": "Security"
+  },
+  "Explore": {
+    "title": "Explore",
+    "subtitle": "Real work from real people.",
+    "empty": {
+      "title": "Nothing here yet",
+      "body": "New showcase cards will appear here as soon as they are published."
+    },
+    "error": {
+      "title": "Couldn't load the showcase",
+      "body": "Something went wrong. Please try again.",
+      "retry": "Try again"
+    }
+  },
+  "Showcase": {
+    "inviteCoffee": "Invite for coffee",
+    "updated": "Updated {date}",
+    "moreProofs": "{count, plural, one {+# more proof} other {+# more proofs}}",
+    "previousProof": "Previous proof",
+    "nextProof": "Next proof",
+    "save": "Save",
+    "share": "Share",
+    "play": "Play",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "seek": "Seek",
+    "openLink": "Open link",
+    "slide": "{current} of {total}",
+    "proofCount": "{count, plural, one {# proof} other {# proofs}}",
+    "proof": {
+      "link": "Link",
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "update": "Update"
+    }
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "explore": "Explore",
+    "search": "Search",
+    "create": "Create",
+    "soon": "(coming soon)"
+  },
+  "Feed": {
+    "label": "Showcase feed",
+    "previous": "Previous post",
+    "next": "Next post"
+  },
+  "Account": {
+    "menuLabel": "Account menu",
+    "viewProfile": "View profile",
+    "settings": "Settings",
+    "help": "Help",
+    "security": "Security",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
+    "signOut": "Sign out"
+  },
+  "Settings": {
+    "title": "Settings",
+    "close": "Close",
+    "tabsLabel": "Settings sections",
+    "tabs": {
+      "account": "Account",
+      "appearance": "Appearance",
+      "accessibility": "Accessibility",
+      "privacy": "Privacy and security"
+    },
+    "account": {
+      "displayName": "Display name",
+      "username": "Username",
+      "mobile": "Mobile",
+      "email": "Email",
+      "edit": "Edit",
+      "notSet": "Not set",
+      "hint": "Editing becomes available once your account is connected."
+    },
+    "accessibility": {
+      "motionTitle": "Motion",
+      "motionBody": "Animations and video autoplay follow your device's reduced-motion setting."
+    },
+    "privacy": {
+      "policies": "Policies",
+      "privacy": "Privacy policy",
+      "terms": "Terms of service",
+      "security": "Security",
+      "more": "More security options, such as sessions and data export, arrive with the account connection."
+    }
+  },
+  "Skills": {
+    "software": "Software",
+    "design": "Design",
+    "motion": "Motion",
+    "photography": "Photography",
+    "video": "Video",
+    "audio": "Audio",
+    "music": "Music",
+    "writing": "Writing",
+    "crafts": "Crafts",
+    "engineering": "Engineering"
+  },
+  "Accessibility": {
+    "title": "Accessibility",
+    "theme": {
+      "label": "Theme",
+      "dark": "Dark",
+      "light": "Light",
+      "device": "Device"
+    },
+    "textSize": {
+      "label": "Text size",
+      "small": "Small",
+      "default": "Default",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "language": {
+      "label": "Language"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
     DEFAULT_PHONE_GROUPS,
     type CountryOption,
@@ -17,6 +18,7 @@ import {
     matchCountryByDialDigits,
 } from "@/lib/auth/validation";
 import { Logo } from "@/components/ui/logo";
+import { AuthSkeleton } from "@/components/auth/auth-skeleton";
 import { SmartPhoneInput } from "@/components/auth/smart-phone-input";
 import {
     ThirdPartyProviders,
@@ -27,6 +29,7 @@ import {
     ForgotPassword,
     type ForgotPasswordStep,
 } from "@/components/auth/forgot-password";
+import { isolate } from "@/i18n/bidi";
 import { AuthRegistrationFooter } from "@/components/auth/auth-registration-footer";
 
 type AuthMode = "join" | "signin";
@@ -47,7 +50,10 @@ export function AuthSplitShell({
     year,
 }: AuthSplitShellProps) {
     const router = useRouter();
+    const t = useTranslations("Auth");
+    const tc = useTranslations("Common");
     const [isPending, startTransition] = useTransition();
+    const [pendingMode, setPendingMode] = useState<AuthMode>(initialMode);
     const mode = initialMode;
 
     const [channel, setChannel] = useState<AuthChannel>("credentials");
@@ -59,6 +65,7 @@ export function AuthSplitShell({
     const [dialDigits, setDialDigits] = useState(FALLBACK_COUNTRY.dialCode);
     const [nationalDigits, setNationalDigits] = useState("");
     const [countryMenuOpen, setCountryMenuOpen] = useState(false);
+    const [isDetectingCountry, setIsDetectingCountry] = useState(true);
 
     const nationalInputRef = useRef<HTMLInputElement | null>(null);
     const hasUserEditedPhoneRef = useRef(false);
@@ -87,10 +94,13 @@ export function AuthSplitShell({
     }, [resendSeconds]);
 
     useEffect(() => {
+        let cancelled = false;
         const controller = new AbortController();
         const timeoutId = window.setTimeout(() => controller.abort(), 2500);
 
         detectCountryFromIp(controller.signal).then((detected) => {
+            if (cancelled) return;
+            setIsDetectingCountry(false);
             if (controller.signal.aborted || hasUserEditedPhoneRef.current) {
                 return;
             }
@@ -102,6 +112,7 @@ export function AuthSplitShell({
         });
 
         return () => {
+            cancelled = true;
             window.clearTimeout(timeoutId);
             controller.abort();
         };
@@ -146,6 +157,7 @@ export function AuthSplitShell({
 
     function switchMode(nextMode: AuthMode) {
         if (nextMode === mode || isPending) return;
+        setPendingMode(nextMode);
         setChannel("credentials");
         setForgotStep("request");
         setIdentifierKind("phone");
@@ -168,6 +180,7 @@ export function AuthSplitShell({
 
     function handleNationalChange(raw: string) {
         hasUserEditedPhoneRef.current = true;
+        setIsDetectingCountry(false);
         const trimmed = raw.trim();
 
         if (trimmed.startsWith("+") || trimmed.startsWith("00")) {
@@ -199,6 +212,7 @@ export function AuthSplitShell({
 
     function handleSelectCountry(country: CountryOption) {
         hasUserEditedPhoneRef.current = true;
+        setIsDetectingCountry(false);
         setSelectedCountry(country);
         setDialDigits(country.dialCode);
         setNationalDigits((prev) =>
@@ -239,7 +253,7 @@ export function AuthSplitShell({
                     identifierKind === "phone"
                         ? `+${dialDigits} ${formattedNationalValue}`
                         : email.trim();
-                setStatusMessage(`Joined (${contactLabel}).`);
+                setStatusMessage(t("status.joined", { contact: isolate(contactLabel) }));
             } finally {
                 setIsSubmitting(false);
             }
@@ -254,7 +268,7 @@ export function AuthSplitShell({
         setIsSubmitting(true);
         try {
             await new Promise((resolve) => setTimeout(resolve, 350));
-            setStatusMessage("Signed in successfully.");
+            setStatusMessage(t("status.signedIn"));
         } finally {
             setIsSubmitting(false);
         }
@@ -263,7 +277,9 @@ export function AuthSplitShell({
     function handleThirdPartyProvider(provider: ThirdPartyProvider) {
         // TODO: start the real OAuth flow for `provider`
         setStatusMessage(
-            `Third-party provider ready: ${THIRD_PARTY_PROVIDER_LABELS[provider]}.`
+            t("status.providerReady", {
+                provider: THIRD_PARTY_PROVIDER_LABELS[provider],
+            })
         );
     }
 
@@ -293,7 +309,9 @@ export function AuthSplitShell({
             await new Promise((resolve) => setTimeout(resolve, 350));
             setForgotStep("code");
             setResendSeconds(RESEND_COOLDOWN_SECONDS);
-            setStatusMessage(`Reset code sent to ${identifierDisplay}.`);
+            setStatusMessage(
+                t("status.resetCodeSent", { identifier: isolate(identifierDisplay) })
+            );
         } finally {
             setIsForgotBusy(false);
         }
@@ -326,7 +344,7 @@ export function AuthSplitShell({
             setPassword("");
             setForgotStep("request");
             switchChannel("credentials");
-            setStatusMessage("Password updated. Sign in with your new password.");
+            setStatusMessage(t("status.passwordUpdated"));
         } finally {
             setIsForgotBusy(false);
         }
@@ -337,19 +355,61 @@ export function AuthSplitShell({
     const isSubmitDisallowed =
         !isPrimaryAllowed || isSubmitting || isCheckingAccount;
 
+    const title =
+        channel === "forgot"
+            ? t("title.reset")
+            : mode === "join"
+                ? t("title.join")
+                : t("title.signin");
+
+    const subtitle =
+        channel === "forgot"
+            ? forgotStep === "request"
+                ? t("subtitle.resetRequest", { identifier: isolate(identifierDisplay) })
+                : forgotStep === "code"
+                    ? t("subtitle.resetCode", { identifier: isolate(identifierDisplay) })
+                    : t("subtitle.resetPassword")
+            : channel === "providers"
+                ? t("subtitle.providers")
+                : mode === "join"
+                    ? t("subtitle.join")
+                    : accountRecognized
+                        ? t("subtitle.signinPassword")
+                        : identifierKind === "phone"
+                            ? t("subtitle.signinPhone")
+                            : t("subtitle.signinEmail");
+
+    const submitLabel =
+        mode === "join"
+            ? isSubmitting
+                ? t("actions.joining")
+                : t("actions.continue")
+            : !accountRecognized
+                ? isCheckingAccount
+                    ? t("actions.checking")
+                    : t("actions.continue")
+                : isSubmitting
+                    ? t("actions.signingIn")
+                    : t("actions.signIn");
+
+    if (isPending) {
+        return <AuthSkeleton mode={pendingMode} />;
+    }
+
     return (
         <MotionConfig reducedMotion="user">
             <div
-                dir="ltr"
                 className="flex min-h-dvh w-full items-center justify-center bg-neutral-900 px-6 tracking-[-0.015em] text-neutral-100 light:bg-white light:text-neutral-900 lg:px-8"
             >
                 <section
-                    aria-label={mode === "join" ? "Join Versatile" : "Sign in to Versatile"}
+                    aria-label={
+                        mode === "join" ? t("sectionLabel.join") : t("sectionLabel.signin")
+                    }
                     className="relative flex min-h-dvh w-full max-w-md flex-col justify-between bg-transparent py-10"
                 >
-                    <header className="absolute top-6 left-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60">
+                    <header className="absolute top-6 start-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60">
                         <Link href="/" className="inline-flex items-center justify-center">
-                            <Logo size={16} className="text-neutral-400 light:text-neutral-500" />
+                            <Logo size={16} className="text-neutral-100 light:text-neutral-900" />
                         </Link>
                     </header>
 
@@ -360,30 +420,12 @@ export function AuthSplitShell({
                         transition={{ duration: 0.16, ease: FAST_EASE }}
                         className="my-auto py-12"
                     >
-                        <div className="mb-8 space-y-1.5">
+                        <div className="mb-8 space-y-2">
                             <h1 className="text-[1.5rem] font-bold leading-tight tracking-[-0.015em] text-neutral-100 light:text-neutral-900">
-                                {channel === "forgot"
-                                    ? "Reset password"
-                                    : mode === "join"
-                                        ? "Join"
-                                        : "Sign in"}
+                                {title}
                             </h1>
                             <p className="text-sm text-neutral-400 grayscale light:text-neutral-600">
-                                {channel === "forgot"
-                                    ? forgotStep === "request"
-                                        ? `We'll send a reset code to ${identifierDisplay}.`
-                                        : forgotStep === "code"
-                                            ? `Enter the 6-digit code sent to ${identifierDisplay}.`
-                                            : "Choose a new password."
-                                    : channel === "providers"
-                                        ? "Continue with a third-party provider."
-                                        : mode === "join"
-                                            ? "Choose mobile or email to join Versatile."
-                                            : accountRecognized
-                                                ? "Enter your password to continue."
-                                                : identifierKind === "phone"
-                                                    ? "Enter your mobile number to identify your account."
-                                                    : "Enter your email to identify your account."}
+                                {subtitle}
                             </p>
                         </div>
 
@@ -400,10 +442,11 @@ export function AuthSplitShell({
                                         {identifierKind === "phone" ? (
                                             <SmartPhoneInput
                                                 inputId={mode === "join" ? "join-mobile" : "signin-mobile"}
-                                                labelText="Mobile"
+                                                labelText={t("fields.mobile")}
                                                 mode={mode}
                                                 isLocked={isFieldLocked}
                                                 accountRecognized={accountRecognized}
+                                                isDetectingCountry={isDetectingCountry}
                                                 selectedCountry={selectedCountry}
                                                 dialDigits={dialDigits}
                                                 formattedNationalValue={formattedNationalValue}
@@ -422,7 +465,7 @@ export function AuthSplitShell({
                                                         id={mode === "join" ? "join-email-label" : "signin-email-label"}
                                                         className="block text-xs font-medium leading-none text-neutral-300 grayscale select-none light:text-neutral-700"
                                                     >
-                                                        Email
+                                                        {t("fields.email")}
                                                     </span>
                                                     <div className="flex items-center gap-3">
                                                         {mode === "signin" && accountRecognized && (
@@ -431,7 +474,7 @@ export function AuthSplitShell({
                                                                 onClick={resetIdentifierState}
                                                                 className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
                                                             >
-                                                                Change
+                                                                {t("actions.change")}
                                                             </button>
                                                         )}
                                                         <button
@@ -439,7 +482,7 @@ export function AuthSplitShell({
                                                             onClick={toggleIdentifierKind}
                                                             className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
                                                         >
-                                                            Use mobile
+                                                            {t("actions.useMobile")}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -448,11 +491,12 @@ export function AuthSplitShell({
                                                         size="1rem"
                                                         strokeWidth={2}
                                                         aria-hidden="true"
-                                                        className="pointer-events-none absolute left-4 text-neutral-400 light:text-neutral-500"
+                                                        className="pointer-events-none absolute start-4 text-neutral-400 light:text-neutral-500"
                                                     />
                                                     <input
                                                         id={mode === "join" ? "join-email" : "signin-email"}
                                                         name="email"
+                                                        dir="ltr"
                                                         aria-labelledby={mode === "join" ? "join-email-label" : "signin-email-label"}
                                                         type="email"
                                                         autoComplete="email"
@@ -467,9 +511,9 @@ export function AuthSplitShell({
                                                                 setPassword("");
                                                             }
                                                         }}
-                                                        placeholder="name@domain.com"
+                                                        placeholder={t("fields.emailPlaceholder")}
                                                         style={{ lineHeight: "1.125rem" }}
-                                                        className={`h-full w-full rounded-[12px] bg-transparent py-0 pr-4 pl-12 text-sm align-middle focus:outline-none ${isFieldLocked
+                                                        className={`h-full w-full rounded-[12px] bg-transparent py-0 pr-4 pl-12 text-sm align-middle focus:outline-none rtl:pr-12 rtl:pl-4 rtl:text-right ${isFieldLocked
                                                             ? "text-neutral-400 grayscale light:text-neutral-500"
                                                             : "text-neutral-100 placeholder:text-neutral-500 placeholder:grayscale light:text-neutral-900 light:placeholder:text-neutral-500"
                                                             }`}
@@ -493,7 +537,7 @@ export function AuthSplitShell({
                                                             id="auth-password-label"
                                                             className="block text-xs font-medium leading-none text-neutral-300 grayscale select-none light:text-neutral-700"
                                                         >
-                                                            Password
+                                                            {t("fields.password")}
                                                         </span>
                                                         {mode === "signin" && (
                                                             <button
@@ -501,7 +545,7 @@ export function AuthSplitShell({
                                                                 onClick={openForgotPassword}
                                                                 className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
                                                             >
-                                                                Forgot password?
+                                                                {t("actions.forgotPassword")}
                                                             </button>
                                                         )}
                                                     </div>
@@ -510,7 +554,7 @@ export function AuthSplitShell({
                                                             size="1rem"
                                                             strokeWidth={2}
                                                             aria-hidden="true"
-                                                            className="pointer-events-none absolute left-4 text-neutral-400 light:text-neutral-500"
+                                                            className="pointer-events-none absolute start-4 text-neutral-400 light:text-neutral-500"
                                                         />
                                                         <input
                                                             id="auth-password"
@@ -529,19 +573,19 @@ export function AuthSplitShell({
                                                             onChange={(e) => setPassword(e.target.value)}
                                                             placeholder={
                                                                 mode === "join"
-                                                                    ? "At least 8 characters"
-                                                                    : "Enter password"
+                                                                    ? t("fields.newPasswordPlaceholder")
+                                                                    : t("fields.passwordPlaceholder")
                                                             }
                                                             style={{ lineHeight: "1.125rem" }}
-                                                            className="flex h-full w-full items-center rounded-[12px] bg-transparent py-0 pr-12 pl-12 text-sm text-neutral-100 placeholder:text-neutral-500 placeholder:grayscale focus:outline-none light:text-neutral-900 light:placeholder:text-neutral-500"
+                                                            className="flex h-full w-full items-center rounded-[12px] bg-transparent py-0 pe-12 ps-12 text-sm text-neutral-100 placeholder:text-neutral-500 placeholder:grayscale focus:outline-none light:text-neutral-900 light:placeholder:text-neutral-500"
                                                         />
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowPassword((prev) => !prev)}
                                                             aria-label={
-                                                                showPassword ? "Hide password" : "Show password"
+                                                                showPassword ? tc("hidePassword") : tc("showPassword")
                                                             }
-                                                            className="absolute right-3 inline-flex h-8 w-8 items-center justify-center rounded-[12px] text-neutral-400 grayscale select-none transition-colors duration-100 hover:bg-neutral-800/60 hover:text-neutral-200 light:text-neutral-500 light:hover:bg-neutral-100 light:hover:text-neutral-800"
+                                                            className="absolute end-3 inline-flex h-8 w-8 items-center justify-center rounded-[12px] text-neutral-400 grayscale select-none transition-colors duration-100 hover:bg-neutral-800/60 hover:text-neutral-200 light:text-neutral-500 light:hover:bg-neutral-100 light:hover:text-neutral-800"
                                                         >
                                                             {showPassword ? (
                                                                 <EyeOff size="1rem" strokeWidth={2} />
@@ -574,17 +618,7 @@ export function AuthSplitShell({
                                                 : "bg-neutral-700 text-neutral-100 hover:bg-neutral-600 active:bg-neutral-800 hover:text-white active:text-neutral-100 light:bg-neutral-300 light:text-neutral-900 light:hover:bg-neutral-400 light:hover:text-neutral-900 light:active:bg-neutral-500 light:active:text-neutral-950"
                                                 }`}
                                         >
-                                            {mode === "join"
-                                                ? isSubmitting
-                                                    ? "Joining..."
-                                                    : "Continue"
-                                                : !accountRecognized
-                                                    ? isCheckingAccount
-                                                        ? "Checking..."
-                                                        : "Continue"
-                                                    : isSubmitting
-                                                        ? "Signing in..."
-                                                        : "Sign In"}
+                                            {submitLabel}
                                         </motion.button>
                                     </form>
 
@@ -597,7 +631,7 @@ export function AuthSplitShell({
                                                 onClick={() => switchChannel("providers")}
                                                 className="inline-flex h-12 w-full items-center justify-center rounded-[12px] bg-transparent px-6 text-sm font-semibold leading-none text-neutral-300 select-none transition-colors duration-100 hover:bg-neutral-800/60 active:bg-neutral-700/60 hover:text-neutral-200 active:text-neutral-100 light:text-neutral-700 light:hover:bg-neutral-100 light:active:bg-neutral-200/70 light:active:text-neutral-900 light:hover:text-neutral-900"
                                             >
-                                                Continue with third-party
+                                                {t("actions.continueWithThirdParty")}
                                             </motion.button>
                                         </div>
                                     )}

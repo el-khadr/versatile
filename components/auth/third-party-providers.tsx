@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -65,6 +66,7 @@ export function ThirdPartyProviders({
     onSelectProvider,
     onBackToCredentials,
 }: ThirdPartyProvidersProps) {
+    const t = useTranslations("Providers");
     return (
         <motion.div
             key="providers-view"
@@ -79,7 +81,9 @@ export function ThirdPartyProviders({
                     <motion.button
                         key={id}
                         type="button"
-                        aria-label={`Continue with ${THIRD_PARTY_PROVIDER_LABELS[id]}`}
+                        aria-label={t("continueWith", {
+                            provider: THIRD_PARTY_PROVIDER_LABELS[id],
+                        })}
                         whileTap={{ scale: 0.985 }}
                         transition={{ duration: 0.12, ease: FAST_EASE }}
                         onClick={() => onSelectProvider(id)}
@@ -118,7 +122,7 @@ export function ThirdPartyProviders({
                 onClick={onBackToCredentials}
                 className="mt-1 inline-flex h-12 w-full items-center justify-center rounded-[12px] bg-transparent px-6 text-sm font-semibold leading-none text-neutral-300 select-none transition-colors duration-100 hover:bg-neutral-800/60 active:bg-neutral-700/60 hover:text-neutral-200 active:text-neutral-100 light:text-neutral-700 light:hover:bg-neutral-100 light:active:bg-neutral-200/70 light:active:text-neutral-900 light:hover:text-neutral-950"
             >
-                Continue with phone or email
+                {t("continueWithPhoneOrEmail")}
             </motion.button>
         </motion.div>
     );

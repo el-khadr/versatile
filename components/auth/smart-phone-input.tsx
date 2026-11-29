@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Search } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { COUNTRY_OPTIONS, type CountryOption } from "@/constants/countries";
+import { normalizeSearch } from "@/i18n/text";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -13,6 +16,8 @@ type SmartPhoneInputProps = {
     mode: "join" | "signin";
     isLocked: boolean;
     accountRecognized: boolean;
+    /** True while the country is being detected from the IP */
+    isDetectingCountry?: boolean;
     selectedCountry: CountryOption | null;
     dialDigits: string;
     formattedNationalValue: string;
@@ -31,6 +36,7 @@ export function SmartPhoneInput({
     mode,
     isLocked,
     accountRecognized,
+    isDetectingCountry = false,
     selectedCountry,
     dialDigits,
     formattedNationalValue,
@@ -42,6 +48,8 @@ export function SmartPhoneInput({
     onResetIdentifier,
     onToggleIdentifierKind,
 }: SmartPhoneInputProps) {
+    const t = useTranslations("Phone");
+    const locale = useLocale();
     const [searchQuery, setSearchQuery] = useState("");
     const menuWrapperRef = useRef<HTMLDivElement | null>(null);
     const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -57,8 +65,29 @@ export function SmartPhoneInput({
         .slice(0, 2)
         .toUpperCase();
 
+    const countryNames = useMemo(() => {
+        let displayNames: Intl.DisplayNames | null = null;
+        try {
+            displayNames = new Intl.DisplayNames([locale], { type: "region" });
+        } catch {
+            displayNames = null;
+        }
+        const map = new Map<string, string>();
+        for (const item of COUNTRY_OPTIONS) {
+            let name = item.label;
+            try {
+                name =
+                    displayNames?.of(item.code.slice(0, 2).toUpperCase()) ?? item.label;
+            } catch {
+                name = item.label;
+            }
+            map.set(item.code, name);
+        }
+        return map;
+    }, [locale]);
+
     const filteredCountries = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
+        const q = normalizeSearch(searchQuery);
         if (!q) return COUNTRY_OPTIONS;
 
         const dialQuery = /^\+?\d+$/.test(q) ? q.replace(/^\+/, "") : "";
@@ -69,7 +98,10 @@ export function SmartPhoneInput({
         const ranked: { item: CountryOption; score: number; index: number }[] = [];
 
         COUNTRY_OPTIONS.forEach((item, index) => {
-            const label = item.label.toLowerCase();
+            const labels = [
+                normalizeSearch(item.label),
+                normalizeSearch(countryNames.get(item.code) ?? ""),
+            ].filter(Boolean);
             const code = item.code.toLowerCase();
             const keywords = item.keywords ?? [];
             let score: number | null = null;
@@ -80,17 +112,21 @@ export function SmartPhoneInput({
                 (dialQuery && item.dialCode === dialQuery)
             ) {
                 score = 0;
-            } else if (label.startsWith(q)) {
+            } else if (labels.some((label) => label.startsWith(q))) {
                 score = 1;
             } else if (
                 keywords.some((k) => k.startsWith(q)) ||
                 (dialQuery && item.dialCode.startsWith(dialQuery))
             ) {
                 score = 2;
-            } else if (label.split(/[\s(),.\-]+/).some((w) => w.startsWith(q))) {
+            } else if (
+                labels.some((label) =>
+                    label.split(/[\s(),.\-،]+/).some((w) => w.startsWith(q))
+                )
+            ) {
                 score = 3;
             } else if (
-                label.includes(q) ||
+                labels.some((label) => label.includes(q)) ||
                 keywords.some((k) => k.includes(q))
             ) {
                 score = 4;
@@ -107,7 +143,7 @@ export function SmartPhoneInput({
         );
 
         return ranked.map((entry) => entry.item);
-    }, [searchQuery]);
+    }, [searchQuery, countryNames]);
 
     useEffect(() => {
         if (!countryMenuOpen) {
@@ -164,7 +200,7 @@ export function SmartPhoneInput({
                             onClick={onResetIdentifier}
                             className="text-xs leading-none text-neutral-400 light:text-neutral-600 grayscale select-none transition-colors duration-100 hover:text-neutral-300 light:hover:text-neutral-700"
                         >
-                            Change
+                            {t("change")}
                         </button>
                     )}
                     <button
@@ -172,7 +208,7 @@ export function SmartPhoneInput({
                         onClick={onToggleIdentifierKind}
                         className="text-xs leading-none text-neutral-400 light:text-neutral-600 grayscale select-none transition-colors duration-100 hover:text-neutral-300 light:hover:text-neutral-700"
                     >
-                        Use email
+                        {t("useEmail")}
                     </button>
                 </div>
             </div>
@@ -182,25 +218,33 @@ export function SmartPhoneInput({
                     {/* Merged 2-letter country code + +## prefix trigger with tap scale */}
                     <motion.button
                         type="button"
+                        dir="ltr"
                         disabled={isLocked}
                         onClick={onToggleMenu}
-                        aria-label="Select country"
+                        aria-label={t("selectCountry")}
                         aria-expanded={countryMenuOpen}
+                        aria-busy={isDetectingCountry}
                         whileTap={isLocked ? undefined : { scale: 0.96 }}
                         transition={{ duration: 0.12, ease: FAST_EASE }}
-                        className="ml-1.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium leading-none select-none transition-colors duration-100 hover:bg-neutral-700/60 light:hover:bg-neutral-200/70 active:bg-neutral-800 light:active:bg-neutral-300 disabled:cursor-default disabled:hover:bg-transparent"
+                        className="ml-1.5 rtl:ml-0 rtl:mr-1.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium leading-none select-none transition-colors duration-100 hover:bg-neutral-700/60 light:hover:bg-neutral-200/70 active:bg-neutral-800 light:active:bg-neutral-300 disabled:cursor-default disabled:hover:bg-transparent"
                     >
-                        <span className="font-mono text-sm font-medium tracking-wider text-neutral-400 light:text-neutral-600">
-                            {countryLetters}
-                        </span>
-                        <span
-                            className={`font-mono text-sm leading-none ${dialDigits
-                                ? "text-neutral-300 light:text-neutral-700"
-                                : "text-neutral-500 light:text-neutral-400 grayscale"
-                                }`}
-                        >
-                            +{dialDigits || "##"}
-                        </span>
+                        {isDetectingCountry ? (
+                            <Skeleton inline className="h-3.5 w-12" />
+                        ) : (
+                            <>
+                                <span className="font-mono text-sm font-medium tracking-wider text-neutral-400 light:text-neutral-600">
+                                    {countryLetters}
+                                </span>
+                                <span
+                                    className={`font-mono text-sm leading-none ${dialDigits
+                                        ? "text-neutral-300 light:text-neutral-700"
+                                        : "text-neutral-500 light:text-neutral-400 grayscale"
+                                        }`}
+                                >
+                                    +{dialDigits || "##"}
+                                </span>
+                            </>
+                        )}
                         {!isLocked && (
                             <ChevronDown
                                 size="0.8125rem"
@@ -223,6 +267,7 @@ export function SmartPhoneInput({
                         ref={nationalInputRef}
                         id={inputId}
                         name="mobile"
+                        dir="ltr"
                         type="tel"
                         autoComplete="tel-national"
                         readOnly={isLocked}
@@ -232,7 +277,7 @@ export function SmartPhoneInput({
                         onChange={(e) => onNationalChange(e.target.value)}
                         aria-label={labelText}
                         style={{ lineHeight: "1.125rem" }}
-                        className={`h-full w-full rounded-r-[12px] bg-transparent py-0 pr-4 pl-2 font-mono text-sm tracking-[0.14em] align-middle focus:outline-none ${isLocked
+                        className={`h-full w-full rounded-[12px] bg-transparent py-0 pr-4 pl-2 rtl:pr-2 rtl:pl-4 rtl:text-right font-mono text-sm tracking-[0.14em] align-middle focus:outline-none ${isLocked
                             ? "text-neutral-400 light:text-neutral-600 grayscale"
                             : "text-neutral-100 light:text-neutral-900"
                             }`}
@@ -245,13 +290,12 @@ export function SmartPhoneInput({
                         <motion.div
                             key="country-menu"
                             role="dialog"
-                            aria-label="Select country"
+                            aria-label={t("selectCountry")}
                             initial={{ opacity: 0, scale: 0.96, y: -4 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96, y: -4 }}
                             transition={{ duration: 0.12, ease: FAST_EASE }}
-                            style={{ transformOrigin: "top left" }}
-                            className="absolute top-14 left-0 z-20 w-64 max-w-full overflow-hidden rounded-[12px] border border-neutral-700/80 light:border-neutral-300 bg-neutral-800 light:bg-neutral-100 p-1.5 shadow-lg select-none"
+                            className="absolute top-14 start-0 z-20 w-64 max-w-full origin-top-left rtl:origin-top-right overflow-hidden rounded-[12px] border border-neutral-700/80 light:border-neutral-300 bg-neutral-800 light:bg-neutral-100 p-1.5 shadow-lg select-none"
                         >
                             <div className="mb-1 flex h-8 items-center gap-2 rounded-[9px] bg-neutral-900/70 light:bg-white/70 px-2.5">
                                 <Search
@@ -265,8 +309,8 @@ export function SmartPhoneInput({
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search country, code, or dial..."
-                                    aria-label="Search country"
+                                    placeholder={t("searchPlaceholder")}
+                                    aria-label={t("searchLabel")}
                                     style={{ lineHeight: "1rem" }}
                                     className="h-full min-w-0 flex-1 bg-transparent py-0 text-xs text-neutral-100 light:text-neutral-900 placeholder:text-neutral-500 light:placeholder:text-neutral-500 focus:outline-none"
                                 />
@@ -274,13 +318,13 @@ export function SmartPhoneInput({
 
                             <div
                                 role={filteredCountries.length > 0 ? "listbox" : undefined}
-                                aria-label={filteredCountries.length > 0 ? "Countries" : undefined}
+                                aria-label={filteredCountries.length > 0 ? t("countries") : undefined}
                                 ref={listRef}
-                                className="clean-scrollbar relative max-h-48 overflow-y-auto pr-0.5"
+                                className="clean-scrollbar relative max-h-48 overflow-y-auto pe-0.5"
                             >
                                 {filteredCountries.length === 0 ? (
                                     <div className="px-3 py-4 text-center text-xs text-neutral-500 light:text-neutral-400">
-                                        No results
+                                        {t("noResults")}
                                     </div>
                                 ) : (
                                     filteredCountries.map((item) => {
@@ -311,10 +355,10 @@ export function SmartPhoneInput({
                                                         {itemCodeTwoLetters}
                                                     </span>
                                                     <span className="truncate">
-                                                        {item.label}
+                                                        {countryNames.get(item.code) ?? item.label}
                                                     </span>
                                                 </span>
-                                                <span className="shrink-0 font-mono text-neutral-400 light:text-neutral-600 grayscale">
+                                                <span dir="ltr" className="shrink-0 font-mono text-neutral-400 light:text-neutral-600 grayscale">
                                                     +{item.dialCode}
                                                 </span>
                                             </button>

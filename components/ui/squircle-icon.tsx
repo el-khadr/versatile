@@ -10,7 +10,7 @@ type SquircleIconProps = {
 
 const SIZE_MAP = {
     sm: { box: "h-9 w-9 rounded-[12px]", icon: 16 },
-    md: { box: "h-11 w-11 rounded-[15px]", icon: 19 },
+    md: { box: "h-11 w-11 rounded-[16px]", icon: 19 },
     lg: { box: "h-12 w-12 rounded-[16px]", icon: 22 },
 } as const;
 

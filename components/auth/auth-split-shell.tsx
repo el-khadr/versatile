@@ -29,11 +29,13 @@ import {
     ForgotPassword,
     type ForgotPasswordStep,
 } from "@/components/auth/forgot-password";
+import { authClient, type AuthError } from "@/lib/auth/client";
+import { AUTH_PHONE_ENABLED } from "@/lib/auth/config";
 import { isolate } from "@/i18n/bidi";
 import { AuthRegistrationFooter } from "@/components/auth/auth-registration-footer";
 
 type AuthMode = "join" | "signin";
-type AuthChannel = "credentials" | "providers" | "forgot";
+type AuthChannel = "credentials" | "providers" | "forgot" | "verify";
 type IdentifierKind = "phone" | "email";
 
 type AuthSplitShellProps = {
@@ -57,7 +59,9 @@ export function AuthSplitShell({
     const mode = initialMode;
 
     const [channel, setChannel] = useState<AuthChannel>("credentials");
-    const [identifierKind, setIdentifierKind] = useState<IdentifierKind>("phone");
+    const [identifierKind, setIdentifierKind] = useState<IdentifierKind>(
+        AUTH_PHONE_ENABLED ? "phone" : "email"
+    );
 
     const [selectedCountry, setSelectedCountry] = useState<CountryOption | null>(
         FALLBACK_COUNTRY
@@ -83,6 +87,7 @@ export function AuthSplitShell({
     const [forgotStep, setForgotStep] = useState<ForgotPasswordStep>("request");
     const [isForgotBusy, setIsForgotBusy] = useState(false);
     const [resendSeconds, setResendSeconds] = useState(0);
+    const [isVerifyBusy, setIsVerifyBusy] = useState(false);
 
     useEffect(() => {
         if (resendSeconds <= 0) return;
@@ -160,7 +165,7 @@ export function AuthSplitShell({
         setPendingMode(nextMode);
         setChannel("credentials");
         setForgotStep("request");
-        setIdentifierKind("phone");
+        setIdentifierKind(AUTH_PHONE_ENABLED ? "phone" : "email");
         resetIdentifierState();
         startTransition(() => {
             router.push(nextMode === "join" ? "/join" : "/signin");
@@ -222,18 +227,39 @@ export function AuthSplitShell({
         nationalInputRef.current?.focus();
     }
 
-    async function handleAccountLookup() {
+    function errorText(error: AuthError) {
+        if (error?.status === 429) return t("errors.tooManyRequests");
+        switch (error?.code) {
+            case "INVALID_EMAIL_OR_PASSWORD":
+                return t("errors.invalidCredentials");
+            case "INVALID_OTP":
+            case "OTP_EXPIRED":
+            case "TOO_MANY_ATTEMPTS":
+                return t("errors.invalidCode");
+            case "PASSWORD_TOO_SHORT":
+                return t("errors.passwordTooShort");
+            default:
+                return t("errors.generic");
+        }
+    }
+
+    /** Opens the one-time-code screen for the email being confirmed. */
+    function showVerifyStep(address: string) {
+        switchChannel("verify");
+        setResendSeconds(RESEND_COOLDOWN_SECONDS);
+        setStatusMessage(
+            t("status.verifyCodeSent", { identifier: isolate(address) })
+        );
+    }
+
+    function handleAccountLookup() {
         setStatusMessage(null);
         if (!isSignInLookupAllowed) return;
 
-        setIsCheckingAccount(true);
-        try {
-            await new Promise((resolve) => setTimeout(resolve, 280));
-            setCountryMenuOpen(false);
-            setAccountRecognized(true);
-        } finally {
-            setIsCheckingAccount(false);
-        }
+        // Deliberately no server call: asking "does this account exist?" would let anyone probe for members.
+        // Wrong email or password is reported only after the password is submitted.
+        setCountryMenuOpen(false);
+        setAccountRecognized(true);
     }
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -248,12 +274,20 @@ export function AuthSplitShell({
         if (mode === "join") {
             setIsSubmitting(true);
             try {
-                await new Promise((resolve) => setTimeout(resolve, 350));
-                const contactLabel =
-                    identifierKind === "phone"
-                        ? `+${dialDigits} ${formattedNationalValue}`
-                        : email.trim();
-                setStatusMessage(t("status.joined", { contact: isolate(contactLabel) }));
+                const address = email.trim().toLowerCase();
+                const { error } = await authClient.signUp.email({
+                    email: address,
+                    password,
+                    // The real name and handle are chosen in onboarding.
+                    name: address.split("@")[0],
+                });
+                if (error) {
+                    setStatusMessage(errorText(error));
+                    return;
+                }
+                // Same screen whether the address was new or already registered: the owner is told by email.
+                setPassword("");
+                showVerifyStep(address);
             } finally {
                 setIsSubmitting(false);
             }
@@ -267,11 +301,75 @@ export function AuthSplitShell({
 
         setIsSubmitting(true);
         try {
-            await new Promise((resolve) => setTimeout(resolve, 350));
-            setStatusMessage(t("status.signedIn"));
+            const address = email.trim().toLowerCase();
+            const { error } = await authClient.signIn.email({ email: address, password });
+            if (error?.code === "EMAIL_NOT_VERIFIED") {
+                await authClient.emailOtp.sendVerificationOtp({
+                    email: address,
+                    type: "email-verification",
+                });
+                setPassword("");
+                showVerifyStep(address);
+                return;
+            }
+            if (error) {
+                setStatusMessage(errorText(error));
+                return;
+            }
+            router.replace("/explore");
+            router.refresh();
         } finally {
             setIsSubmitting(false);
         }
+    }
+
+    async function handleVerifyEmailCode(code: string) {
+        if (isVerifyBusy) return;
+        setStatusMessage(null);
+        setIsVerifyBusy(true);
+        try {
+            const { error } = await authClient.emailOtp.verifyEmail({
+                email: email.trim().toLowerCase(),
+                otp: code,
+            });
+            if (error) {
+                setStatusMessage(errorText(error));
+                return;
+            }
+            // Verifying also signs the user in.
+            router.replace("/explore");
+            router.refresh();
+        } finally {
+            setIsVerifyBusy(false);
+        }
+    }
+
+    async function handleResendVerification() {
+        if (isVerifyBusy) return;
+        setStatusMessage(null);
+        setIsVerifyBusy(true);
+        try {
+            const address = email.trim().toLowerCase();
+            const { error } = await authClient.emailOtp.sendVerificationOtp({
+                email: address,
+                type: "email-verification",
+            });
+            if (error) {
+                setStatusMessage(errorText(error));
+                return;
+            }
+            setResendSeconds(RESEND_COOLDOWN_SECONDS);
+            setStatusMessage(
+                t("status.verifyCodeSent", { identifier: isolate(address) })
+            );
+        } finally {
+            setIsVerifyBusy(false);
+        }
+    }
+
+    function closeVerify() {
+        setResendSeconds(0);
+        switchChannel("credentials");
     }
 
     function handleThirdPartyProvider(provider: ThirdPartyProvider) {
@@ -305,8 +403,14 @@ export function AuthSplitShell({
         setStatusMessage(null);
         setIsForgotBusy(true);
         try {
-            // TODO: call your "send reset code" API with identifierDisplay
-            await new Promise((resolve) => setTimeout(resolve, 350));
+            // Succeeds for unknown addresses too (no way to probe for members); the code only arrives if it exists.
+            const { error } = await authClient.emailOtp.requestPasswordReset({
+                email: email.trim().toLowerCase(),
+            });
+            if (error) {
+                setStatusMessage(errorText(error));
+                return;
+            }
             setForgotStep("code");
             setResendSeconds(RESEND_COOLDOWN_SECONDS);
             setStatusMessage(
@@ -322,10 +426,15 @@ export function AuthSplitShell({
         setStatusMessage(null);
         setIsForgotBusy(true);
         try {
-            // TODO: call your "verify code" API with code.
-            // On failure: setStatusMessage("Invalid code. Try again.") and return.
-            void code;
-            await new Promise((resolve) => setTimeout(resolve, 350));
+            const { error } = await authClient.emailOtp.checkVerificationOtp({
+                email: email.trim().toLowerCase(),
+                type: "forget-password",
+                otp: code,
+            });
+            if (error) {
+                setStatusMessage(errorText(error));
+                return;
+            }
             setForgotStep("password");
         } finally {
             setIsForgotBusy(false);
@@ -337,10 +446,15 @@ export function AuthSplitShell({
         setStatusMessage(null);
         setIsForgotBusy(true);
         try {
-            // TODO: call your "confirm reset" API with code + newPassword
-            void code;
-            void newPassword;
-            await new Promise((resolve) => setTimeout(resolve, 350));
+            const { error } = await authClient.emailOtp.resetPassword({
+                email: email.trim().toLowerCase(),
+                otp: code,
+                password: newPassword,
+            });
+            if (error) {
+                setStatusMessage(errorText(error));
+                return;
+            }
             setPassword("");
             setForgotStep("request");
             switchChannel("credentials");
@@ -356,14 +470,18 @@ export function AuthSplitShell({
         !isPrimaryAllowed || isSubmitting || isCheckingAccount;
 
     const title =
-        channel === "forgot"
+        channel === "verify"
+            ? t("title.verify")
+            : channel === "forgot"
             ? t("title.reset")
             : mode === "join"
                 ? t("title.join")
                 : t("title.signin");
 
     const subtitle =
-        channel === "forgot"
+        channel === "verify"
+            ? t("subtitle.verify", { identifier: isolate(email.trim()) })
+            : channel === "forgot"
             ? forgotStep === "request"
                 ? t("subtitle.resetRequest", { identifier: isolate(identifierDisplay) })
                 : forgotStep === "code"
@@ -409,7 +527,7 @@ export function AuthSplitShell({
                 >
                     <header className="absolute top-6 start-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60">
                         <Link href="/" className="inline-flex items-center justify-center">
-                            <Logo size={16} className="text-neutral-100 light:text-neutral-900" />
+                            <Logo size={16} className="text-neutral-400 light:text-neutral-500" />
                         </Link>
                     </header>
 
@@ -420,7 +538,7 @@ export function AuthSplitShell({
                         transition={{ duration: 0.16, ease: FAST_EASE }}
                         className="my-auto py-12"
                     >
-                        <div className="mb-8 space-y-2">
+                        <div className="mb-8 space-y-1.5">
                             <h1 className="text-[1.5rem] font-bold leading-tight tracking-[-0.015em] text-neutral-100 light:text-neutral-900">
                                 {title}
                             </h1>
@@ -477,13 +595,15 @@ export function AuthSplitShell({
                                                                 {t("actions.change")}
                                                             </button>
                                                         )}
-                                                        <button
-                                                            type="button"
-                                                            onClick={toggleIdentifierKind}
-                                                            className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
-                                                        >
-                                                            {t("actions.useMobile")}
-                                                        </button>
+                                                        {AUTH_PHONE_ENABLED && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={toggleIdentifierKind}
+                                                                className="text-xs leading-none text-neutral-400 grayscale select-none transition-colors duration-100 hover:text-neutral-200 light:text-neutral-600 light:hover:text-neutral-900"
+                                                            >
+                                                                {t("actions.useMobile")}
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </div>
                                                 <div className="relative flex h-12 items-center rounded-[12px] border border-neutral-700/80 transition-colors duration-100 light:border-neutral-300 not-focus-within:hover:border-neutral-600/80 focus-within:border-neutral-500/80 focus-within:ring-3 focus-within:ring-neutral-600/40 light:not-focus-within:hover:border-neutral-400 light:focus-within:border-neutral-500 light:focus-within:ring-neutral-400/40">
@@ -641,6 +761,17 @@ export function AuthSplitShell({
                                     statusMessage={statusMessage}
                                     onSelectProvider={handleThirdPartyProvider}
                                     onBackToCredentials={() => switchChannel("credentials")}
+                                />
+                            ) : channel === "verify" ? (
+                                <ForgotPassword
+                                    step="code"
+                                    isBusy={isVerifyBusy}
+                                    statusMessage={statusMessage}
+                                    resendSeconds={resendSeconds}
+                                    onSendCode={handleResendVerification}
+                                    onVerifyCode={handleVerifyEmailCode}
+                                    onConfirm={() => {}}
+                                    onBack={closeVerify}
                                 />
                             ) : (
                                 <ForgotPassword

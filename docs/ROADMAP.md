@@ -42,7 +42,8 @@ M1 and M2 can overlap: M1 is UI work, M2 is backend work, both only share the M0
 - **Done when:** the feed works in ar/en, dark/light, mobile and desktop, with keyboard navigation.
 - **Not in M1:** infinite loading (`nextCursor` is ready), real actions (coffee/save/share, M5), real uploads (M4).
 
-### M2 — Real identity and data (L)
+### M2 — Real identity and data (L) — email path done, see docs/M2-SETUP.md
+- Remaining: phone OTP provider (M2b), staging deploy.
 - PostgreSQL + Drizzle schema and migrations; `DATA_SOURCE=db` switch in `lib/data`.
 - Better Auth: email first, phone OTP behind a provider adapter; sessions verified in the data layer (the proxy only redirects).
 - Wire join / sign in / forgot password to the backend; rate limits on every auth endpoint.

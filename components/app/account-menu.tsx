@@ -2,27 +2,26 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
     ChevronsUpDown,
     CircleHelp,
-    FileText,
     LogOut,
-    ScrollText,
     Settings,
-    ShieldCheck,
     UserRound,
     type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SettingsDialog } from "@/components/app/settings-dialog";
+import { authClient } from "@/lib/auth/client";
 import { Avatar } from "@/components/ui/avatar";
 import type { CurrentUser } from "@/modules/identity/schema";
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
 
-type EntryKey = "viewProfile" | "settings" | "help" | "security" | "privacy" | "terms" | "signOut";
-type Entry = { key: EntryKey; icon: LucideIcon; href?: string; action?: "settings"; soon?: boolean };
+type EntryKey = "viewProfile" | "settings" | "help" | "signOut";
+type Entry = { key: EntryKey; icon: LucideIcon; href?: string; action?: "settings" | "signOut"; soon?: boolean };
 
 // Groups are separated by a divider. Entries without href/action are placeholders for later milestones.
 const GROUPS: Entry[][] = [
@@ -30,10 +29,8 @@ const GROUPS: Entry[][] = [
         { key: "viewProfile", icon: UserRound, soon: true },
         { key: "settings", icon: Settings, action: "settings" },
     ],
-    [
-        { key: "help", icon: CircleHelp, soon: true },
-    ],
-    [{ key: "signOut", icon: LogOut, soon: true }],
+    [{ key: "help", icon: CircleHelp, soon: true }],
+    [{ key: "signOut", icon: LogOut, action: "signOut" }],
 ];
 
 const TRIGGER =
@@ -51,6 +48,7 @@ const PLACEMENT =
 export function AccountMenu({ user }: { user: CurrentUser }) {
     const t = useTranslations("Account");
     const tn = useTranslations("Nav");
+    const router = useRouter();
     const [open, setOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
@@ -104,6 +102,13 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
     function openSettings() {
         setOpen(false);
         setSettingsOpen(true);
+    }
+
+    async function handleSignOut() {
+        setOpen(false);
+        await authClient.signOut();
+        router.replace("/signin");
+        router.refresh();
     }
 
     return (
@@ -205,7 +210,7 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
                                             type="button"
                                             role="menuitem"
                                             tabIndex={-1}
-                                            onClick={action === "settings" ? openSettings : undefined}
+                                            onClick={action === "settings" ? openSettings : action === "signOut" ? handleSignOut : undefined}
                                             className={`${ITEM} ${ITEM_ACTIVE}`}
                                         >
                                             {content}

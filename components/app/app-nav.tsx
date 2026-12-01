@@ -39,7 +39,7 @@ export function AppNav({ user }: { user: CurrentUser }) {
             className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center gap-1 border-t border-neutral-800/90 bg-neutral-900 px-2 md:inset-x-auto md:inset-y-0 md:start-0 md:h-auto md:w-[4.5rem] md:flex-col md:items-stretch md:justify-start md:border-t-0 md:border-e md:px-2 md:py-6 lg:w-60 lg:px-3 light:border-neutral-200 light:bg-white"
         >
             <Link href="/explore" aria-label="Versatile" className="mb-4 hidden h-11 items-center justify-center px-3 md:flex lg:justify-start">
-                <Logo size={18} className="text-neutral-300 light:text-neutral-700" />
+                <Logo size={18} className="text-neutral-100 light:text-neutral-900" />
             </Link>
 
             {ITEMS.map(({ key, icon: Icon, href }) => {

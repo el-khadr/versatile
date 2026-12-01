@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

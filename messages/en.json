@@ -19,7 +19,8 @@
     "title": {
       "join": "Join",
       "signin": "Sign in",
-      "reset": "Reset password"
+      "reset": "Reset password",
+      "verify": "Confirm your email"
     },
     "subtitle": {
       "join": "Choose mobile or email to join Versatile.",
@@ -29,7 +30,8 @@
       "providers": "Continue with a third-party provider.",
       "resetRequest": "We'll send a reset code to {identifier}.",
       "resetCode": "Enter the 6-digit code sent to {identifier}.",
-      "resetPassword": "Choose a new password."
+      "resetPassword": "Choose a new password.",
+      "verify": "Enter the 6-digit code sent to {identifier}."
     },
     "fields": {
       "mobile": "Mobile",
@@ -50,12 +52,20 @@
       "forgotPassword": "Forgot password?",
       "continueWithThirdParty": "Continue with third-party"
     },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidCredentials": "Incorrect email or password.",
+      "invalidCode": "That code is not valid or has expired.",
+      "tooManyRequests": "Too many attempts. Please wait a minute and try again.",
+      "passwordTooShort": "Password must be at least 8 characters."
+    },
     "status": {
       "joined": "Joined ({contact}).",
       "signedIn": "Signed in successfully.",
       "providerReady": "Third-party provider ready: {provider}.",
       "resetCodeSent": "Reset code sent to {identifier}.",
-      "passwordUpdated": "Password updated. Sign in with your new password."
+      "passwordUpdated": "Password updated. Sign in with your new password.",
+      "verifyCodeSent": "If this address can receive a code, it is on its way to {identifier}."
     }
   },
   "Phone": {

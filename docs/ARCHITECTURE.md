@@ -31,9 +31,12 @@ modules/                              # domain logic, no React
 lib/
   auth/                               # existing validation helpers
   data/index.ts                       # (new) chooses the repository implementation
+  auth/server.ts, client.ts           # (M2) Better Auth instance and browser client
+  email/                              # (M2) Resend sender; console + .data/outbox.jsonl in development
+  env.ts                              # (M2) validated environment, read lazily
   media.ts                            # (new) storage key -> URL, duration/hostname helpers
 public/mock/                          # (new, dev only) sample media; delete in M4
-db/                                   # (new, M2) Drizzle schema + migrations
+db/  drizzle/  proxy.ts  instrumentation.ts   # (M2) Drizzle schema (db/schema), SQL migrations, cookie gate, boot-time migrations
 i18n/  messages/  constants/  types/  # existing
 docs/                                 # ROADMAP.md, ARCHITECTURE.md
 ```
@@ -72,6 +75,9 @@ app/ routes and components  →  modules/<domain>/actions (validate + authorize)
 - **Files:** components in kebab-case files, one exported component per file where practical.
 
 ## Security rules
+
+- **Layouts do not protect pages.** They render in parallel with the page, so a layout redirect cannot hold back content. Any component or
+  function that reads private data calls `requireUser()` (modules/identity/current-user.ts) itself.
 
 - Verify the session in the data layer / server actions on every read and write. The proxy (`proxy.ts`) is only for redirects:
   protection in the proxy alone can be bypassed.

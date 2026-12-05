@@ -4,7 +4,10 @@
     "description": "Discover and share talent on Versatile.",
     "join": "Join",
     "signin": "Sign in",
-    "explore": "Explore"
+    "explore": "Explore",
+    "onboarding": "Set up your profile",
+    "search": "Search",
+    "profile": "Profile"
   },
   "Common": {
     "showPassword": "Show password",
@@ -139,7 +142,23 @@
       "video": "Video",
       "audio": "Audio",
       "update": "Update"
-    }
+    },
+    "publisher": {
+      "talent": "Talent",
+      "business": "Business owner",
+      "viewer": "Viewer"
+    },
+    "like": "Like",
+    "unlike": "Remove like",
+    "invitationSent": "Invitation sent",
+    "errors": {
+      "rateLimited": "You have reached today's limit. Try again tomorrow.",
+      "forbidden": "This action isn't available for your account.",
+      "generic": "Something went wrong. Try again."
+    },
+    "delete": "Delete post",
+    "deleteConfirm": "Press again to delete",
+    "untitled": "Untitled"
   },
   "Nav": {
     "label": "Main navigation",
@@ -170,17 +189,32 @@
     "tabs": {
       "account": "Account",
       "appearance": "Appearance",
+      "language": "Language",
       "accessibility": "Accessibility",
       "privacy": "Privacy and security"
     },
     "account": {
       "displayName": "Display name",
       "username": "Username",
+      "accountType": "Account type",
+      "skill": "Primary field",
+      "secondarySkills": "Other fields",
+      "organization": "Organization",
+      "organizationRole": "Role in organization",
       "mobile": "Mobile",
       "email": "Email",
       "edit": "Edit",
       "notSet": "Not set",
-      "hint": "Editing becomes available once your account is connected."
+      "hint": "Editing becomes available once your account is connected.",
+      "types": {
+        "viewer": "Viewer",
+        "talent": "Talent",
+        "business": "Business owner"
+      },
+      "roles": {
+        "owner": "Owner",
+        "representative": "Partner or representative"
+      }
     },
     "accessibility": {
       "motionTitle": "Motion",
@@ -191,7 +225,11 @@
       "privacy": "Privacy policy",
       "terms": "Terms of service",
       "security": "Security",
-      "more": "More security options, such as sessions and data export, arrive with the account connection."
+      "more": "More security options, such as sessions and data export, arrive with the account connection.",
+      "newTab": "Opens in a new tab"
+    },
+    "language": {
+      "interface": "Interface language"
     }
   },
   "Skills": {
@@ -224,5 +262,220 @@
     "language": {
       "label": "Language"
     }
+  },
+  "Badges": {
+    "identity": {
+      "name": "Verified account",
+      "hint": "Verified by Versatile"
+    }
+  },
+  "Onboarding": {
+    "progress": "{current} of {total}",
+    "skip": "Skip",
+    "signOut": "Sign out",
+    "back": "Back",
+    "continue": "Continue",
+    "finish": "Finish",
+    "saving": "Saving...",
+    "type": {
+      "title": "How will you use Versatile?",
+      "description": "Choose the account type that fits you best.",
+      "options": {
+        "viewer": {
+          "title": "Viewer",
+          "description": "Discover talent and follow their work."
+        },
+        "talent": {
+          "title": "Talent",
+          "description": "Showcase your work and prove your skills."
+        },
+        "business": {
+          "title": "Business owner",
+          "description": "Find talent and get in touch with them."
+        }
+      }
+    },
+    "identity": {
+      "title": "Basic information",
+      "description": "Enter your details as they will appear on your profile.",
+      "name": {
+        "label": "Name",
+        "placeholder": "Full name or team name"
+      },
+      "handle": {
+        "label": "Username",
+        "placeholder": "your_name",
+        "hint": "3–30 characters: a–z, 0–9 and underscore. Starts with a letter."
+      }
+    },
+    "focus": {
+      "talent": {
+        "title": "Field of work",
+        "description": "Choose your primary field. You can add secondary fields.",
+        "primary": {
+          "label": "Primary field"
+        },
+        "secondary": {
+          "label": "Additional fields (optional)",
+          "hint": "Up to {max} more fields."
+        }
+      },
+      "business": {
+        "title": "Organization details",
+        "description": "Enter the organization's name and your role in it.",
+        "organization": {
+          "label": "Organization name",
+          "placeholder": "Company or team name"
+        },
+        "role": {
+          "label": "Your role in the organization",
+          "options": {
+            "owner": {
+              "title": "Owner",
+              "description": "I own this organization."
+            },
+            "representative": {
+              "title": "Partner or representative",
+              "description": "I act on behalf of the organization."
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "name_invalid": "Enter a name of 2 to 50 characters.",
+      "handle_invalid": "Use 3–30 characters: a–z, 0–9 and underscore, starting with a letter.",
+      "handle_reserved": "This username is reserved.",
+      "handle_taken": "This username is already taken.",
+      "skill_required": "Choose a primary field.",
+      "skills_invalid": "Choose up to 3 additional fields, different from the primary field.",
+      "organization_invalid": "Enter a name of 2 to 80 characters.",
+      "organization_role_required": "Select your role in the organization.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "Create": {
+    "title": "Create a card",
+    "description": "Add your best work as images. Each card shows one field of your work.",
+    "images": {
+      "label": "Images",
+      "add": "Add images",
+      "hint": "Up to {max} images · JPG, PNG or WebP · {size} MB each",
+      "uploading": "Uploading...",
+      "processing": "Processing...",
+      "remove": "Remove image",
+      "moveEarlier": "Move earlier",
+      "moveLater": "Move later",
+      "altPlaceholder": "Describe the image (recommended)",
+      "altLabel": "Description of image {number}"
+    },
+    "headline": {
+      "label": "Headline",
+      "placeholder": "What does this work show?",
+      "hint": "{count} / {max}"
+    },
+    "skill": {
+      "label": "Field"
+    },
+    "coffee": {
+      "label": "Open to a work chat",
+      "description": "Business accounts can invite you for a short chat."
+    },
+    "publish": "Publish",
+    "publishing": "Publishing...",
+    "unavailable": {
+      "title": "Publishing is for talent accounts",
+      "body": "Only talent accounts can publish showcase cards.",
+      "noSkill": "Choose your field in your profile to publish cards."
+    },
+    "errors": {
+      "invalid_type": "Use a JPG, PNG or WebP image.",
+      "invalid_size": "Each image must be up to 10 MB.",
+      "too_large": "The image is larger than 10 MB.",
+      "rate_limited": "You have reached the limit for now. Try again later.",
+      "too_many_pending": "Too many unfinished uploads. Publish or remove some first.",
+      "not_uploaded": "The upload did not finish. Remove the image and try again.",
+      "unsupported_image": "This file is not a supported image.",
+      "image_too_small": "The image is too small. Use at least 300 px on each side.",
+      "image_too_large": "The image has too many pixels.",
+      "image_invalid": "The image could not be read.",
+      "headline_invalid": "Enter a headline of 1 to 140 characters.",
+      "skill_invalid": "Choose one of your fields.",
+      "proofs_invalid": "Add between 1 and 6 images.",
+      "alt_invalid": "A description is too long (200 characters at most).",
+      "upload_not_ready": "An image is not ready yet. Wait for it to finish or remove it.",
+      "limit_reached": "You have reached the maximum number of cards.",
+      "role": "Only talent accounts can publish.",
+      "unverified": "Confirm your email first.",
+      "onboarding": "Finish setting up your profile first.",
+      "not_found": "This item no longer exists.",
+      "generic": "Something went wrong. Try again.",
+      "drafts_limit": "You have reached the maximum number of drafts (10). Publish or delete some.",
+      "status_invalid": "A published card can not go back to a draft."
+    },
+    "close": "Close",
+    "discard": {
+      "title": "Discard this card?",
+      "body": "The images and text you added will be lost.",
+      "keep": "Keep editing",
+      "confirm": "Discard"
+    },
+    "editTitle": "Edit card",
+    "editDraftTitle": "Edit draft",
+    "saveDraft": "Save draft",
+    "saveChanges": "Save changes",
+    "saving": "Saving..."
+  },
+  "Profile": {
+    "share": "Share profile",
+    "shareCopied": "Link copied",
+    "memberSince": "Member since {date}",
+    "fields": "Fields",
+    "viewer": "Viewer account",
+    "cards": {
+      "title": "Work",
+      "empty": "No work published yet.",
+      "emptyOwner": "You have not published any work yet.",
+      "create": "Create a card"
+    },
+    "drafts": {
+      "title": "Drafts",
+      "description": "Only you can see these."
+    },
+    "draft": "Draft",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Press again to delete",
+    "invitations": {
+      "title": "Coffee invitations",
+      "description": "Business accounts that invited you for a work chat.",
+      "empty": "No invitations yet.",
+      "for": "About: {headline}"
+    },
+    "roles": {
+      "owner": "Owner",
+      "representative": "Partner or representative"
+    },
+    "notFound": {
+      "title": "Profile not found",
+      "body": "This profile does not exist or is not public yet.",
+      "home": "Back to Versatile"
+    },
+    "meta": {
+      "fallbackDescription": "Profile on Versatile."
+    }
+  },
+  "Search": {
+    "title": "Search",
+    "description": "Find talent and work by name, field or headline.",
+    "label": "Search",
+    "placeholder": "Search people and work",
+    "submit": "Search",
+    "browse": "Browse by field",
+    "all": "All fields",
+    "people": "People",
+    "cards": "Work",
+    "noResults": "Nothing found for this search.",
+    "hint": "Type at least 2 characters, or pick a field."
   }
 }

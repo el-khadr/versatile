@@ -13,6 +13,16 @@ const schema = z.object({
     AUTO_MIGRATE: z.stringbool().default(false),
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().default("Versatile <no-reply@localhost>"),
+    /** Where showcase content is read from. Default: "both" in development (database + sample posts), "db" in production. */
+    DATA_SOURCE: z.enum(["mock", "db", "both"]).optional(),
+    /** Cloudflare R2 (S3-compatible object storage). When missing in development, files go to STORAGE_DIR on disk. */
+    R2_ACCOUNT_ID: z.string().min(1).optional(),
+    R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+    R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    R2_BUCKET: z.string().min(1).optional(),
+    /** Public base URL of the bucket behind the CDN (custom domain), e.g. https://media.versatile.example. Read at build time too. */
+    NEXT_PUBLIC_MEDIA_BASE_URL: z.url().optional(),
+    STORAGE_DIR: z.string().default(".data/storage"),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -30,6 +40,11 @@ export function env(): Env {
             !parsed.BETTER_AUTH_URL && "BETTER_AUTH_URL",
             !parsed.DATABASE_URL && "DATABASE_URL",
             !parsed.RESEND_API_KEY && "RESEND_API_KEY",
+            !parsed.R2_ACCOUNT_ID && "R2_ACCOUNT_ID",
+            !parsed.R2_ACCESS_KEY_ID && "R2_ACCESS_KEY_ID",
+            !parsed.R2_SECRET_ACCESS_KEY && "R2_SECRET_ACCESS_KEY",
+            !parsed.R2_BUCKET && "R2_BUCKET",
+            !parsed.NEXT_PUBLIC_MEDIA_BASE_URL && "NEXT_PUBLIC_MEDIA_BASE_URL",
         ].filter(Boolean);
         if (missing.length) throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
     }

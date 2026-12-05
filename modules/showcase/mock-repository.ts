@@ -17,8 +17,9 @@ const PEAKS = [
 const CARDS: ShowcaseCard[] = [
     {
         id: "card_1",
-        owner: { handle: "layla_dev", displayName: "Layla Hassan", avatarKey: "mock/avatar-1.jpg" },
+        owner: { id: "mock_layla_dev", accountType: "talent", badge: "identity", handle: "layla_dev", displayName: "Layla Hassan", avatarKey: "mock/avatar-1.jpg" },
         skill: { slug: "software" },
+        status: "published",
         headline: "Accessible, bilingual interfaces that stay fast.",
         proofs: [
             { id: "p1", kind: "video", assetKey: "mock/video-1.mp4", posterKey: null, durationSec: 4, width: 540, height: 960, caption: "RTL switch demo", createdAt: NOW },
@@ -30,8 +31,9 @@ const CARDS: ShowcaseCard[] = [
     },
     {
         id: "card_2",
-        owner: { handle: "omar_makes", displayName: "Omar Said", avatarKey: "mock/avatar-2.jpg" },
+        owner: { id: "mock_omar_makes", accountType: "talent", badge: null, handle: "omar_makes", displayName: "Omar Said", avatarKey: "mock/avatar-2.jpg" },
         skill: { slug: "crafts" },
+        status: "published",
         headline: "Hand-built tables from reclaimed wood.",
         proofs: [
             { id: "p4", kind: "image", assetKey: "mock/image-1.jpg", alt: "Oak dining table, finished", width: 720, height: 1280, createdAt: NOW },
@@ -43,8 +45,9 @@ const CARDS: ShowcaseCard[] = [
     },
     {
         id: "card_3",
-        owner: { handle: "nour_ui", displayName: "نور عادل", avatarKey: "mock/avatar-3.jpg" },
+        owner: { id: "mock_nour_ui", accountType: "talent", badge: null, handle: "nour_ui", displayName: "نور عادل", avatarKey: "mock/avatar-3.jpg" },
         skill: { slug: "design" },
+        status: "published",
         headline: "من فكرة أولية إلى نموذج مُختبَر في أسبوع واحد.",
         proofs: [
             { id: "p7", kind: "image", assetKey: "mock/missing.jpg", alt: "نموذج شاشة البداية", width: 720, height: 1280, createdAt: NOW },
@@ -56,8 +59,9 @@ const CARDS: ShowcaseCard[] = [
     },
     {
         id: "card_4",
-        owner: { handle: "sara_sound", displayName: "Sara Mansour", avatarKey: "mock/avatar-4.jpg" },
+        owner: { id: "mock_sara_sound", accountType: "talent", badge: null, handle: "sara_sound", displayName: "Sara Mansour", avatarKey: "mock/avatar-4.jpg" },
         skill: { slug: "audio" },
+        status: "published",
         headline: "A 12-second motif for a meditation app.",
         proofs: [
             { id: "p10", kind: "audio", assetKey: "mock/audio-1.m4a", title: "Morning motif v3", durationSec: 12, peaks: PEAKS, createdAt: NOW },
@@ -68,8 +72,9 @@ const CARDS: ShowcaseCard[] = [
     },
     {
         id: "card_5",
-        owner: { handle: "karim_rs", displayName: "Karim Nabil", avatarKey: null },
+        owner: { id: "mock_karim_rs", accountType: "talent", badge: null, handle: "karim_rs", displayName: "Karim Nabil", avatarKey: null },
         skill: { slug: "engineering" },
+        status: "published",
         headline: "A lock-free queue that cut p99 latency by 40%.",
         proofs: [
             { id: "p12", kind: "link", url: "https://example.com/queue", title: "Benchmarks and write-up", createdAt: NOW },
@@ -80,8 +85,9 @@ const CARDS: ShowcaseCard[] = [
     },
     {
         id: "card_6",
-        owner: { handle: "youssef_motion", displayName: "Youssef Fathy", avatarKey: "mock/avatar-6.jpg" },
+        owner: { id: "mock_youssef_motion", accountType: "talent", badge: null, handle: "youssef_motion", displayName: "Youssef Fathy", avatarKey: "mock/avatar-6.jpg" },
         skill: { slug: "motion" },
+        status: "published",
         headline: "Logo reveal for a local coffee roaster.",
         proofs: [
             { id: "p14", kind: "video", assetKey: "mock/missing.mp4", posterKey: null, durationSec: 8, width: 1080, height: 1920, caption: "Logo reveal", createdAt: NOW },
@@ -107,5 +113,9 @@ export const mockShowcaseRepository: ShowcaseRepository = {
 
     async getByHandle(handle) {
         return CARDS.filter((c) => c.owner.handle === handle);
+    },
+
+    async getById(id) {
+        return CARDS.find((c) => c.id === id) ?? null;
     },
 };

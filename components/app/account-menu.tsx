@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
     ChevronsUpDown,
@@ -15,6 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import { SettingsDialog } from "@/components/app/settings-dialog";
 import { authClient } from "@/lib/auth/client";
+import { VerificationBadge } from "@/components/ui/verification-badge";
 import { Avatar } from "@/components/ui/avatar";
 import type { CurrentUser } from "@/modules/identity/schema";
 
@@ -48,13 +48,18 @@ const PLACEMENT =
 export function AccountMenu({ user }: { user: CurrentUser }) {
     const t = useTranslations("Account");
     const tn = useTranslations("Nav");
-    const router = useRouter();
     const [open, setOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const menuId = useId();
+
+    function items() {
+        return Array.from(
+            menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [],
+        );
+    }
 
     useEffect(() => {
         if (!open) return;
@@ -80,12 +85,6 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
         };
     }, [open]);
 
-    function items() {
-        return Array.from(
-            menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [],
-        );
-    }
-
     function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
         const list = items();
         const index = list.indexOf(document.activeElement as HTMLElement);
@@ -107,8 +106,7 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
     async function handleSignOut() {
         setOpen(false);
         await authClient.signOut();
-        router.replace("/signin");
-        router.refresh();
+        window.location.replace("/signin");
     }
 
     return (
@@ -124,8 +122,11 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
             >
                 <Avatar name={user.displayName} avatarKey={user.avatarKey} size={36} />
                 <span className="sr-only min-w-0 flex-1 lg:not-sr-only">
-                    <span dir="auto" className="block truncate text-sm font-semibold text-neutral-100 light:text-neutral-900">
-                        {user.displayName}
+                    <span className="flex min-w-0 items-center gap-1">
+                        <span dir="auto" className="block truncate text-sm font-semibold text-neutral-100 light:text-neutral-900">
+                            {user.displayName}
+                        </span>
+                        {user.badge && <VerificationBadge type={user.badge} size={14} />}
                     </span>
                     <span className="block truncate text-xs text-neutral-500">
                         <bdi dir="ltr">@{user.handle}</bdi>
@@ -157,9 +158,12 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
                         <div className="flex items-center gap-3 px-2.5 py-2">
                             <Avatar name={user.displayName} avatarKey={user.avatarKey} size={40} />
                             <div className="min-w-0">
-                                <p dir="auto" className="truncate text-sm font-semibold text-neutral-100 light:text-neutral-900">
-                                    {user.displayName}
-                                </p>
+                                <div className="flex min-w-0 items-center gap-1">
+                                    <p dir="auto" className="truncate text-sm font-semibold text-neutral-100 light:text-neutral-900">
+                                        {user.displayName}
+                                    </p>
+                                    {user.badge && <VerificationBadge type={user.badge} size={15} />}
+                                </div>
                                 <p className="truncate text-xs text-neutral-400 light:text-neutral-600">
                                     <bdi dir="ltr">@{user.handle}</bdi>
                                 </p>

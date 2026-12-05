@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
+import { VerificationBadge } from "@/components/ui/verification-badge";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { TextSizeControl } from "@/components/ui/text-size-control";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
@@ -22,22 +22,34 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export function AccountPanel({ user }: { user: CurrentUser }) {
     const t = useTranslations("Settings.account");
+    const ts = useTranslations("Skills");
+    const locale = useLocale();
 
     const rows = [
         { key: "displayName", value: <span dir="auto">{user.displayName}</span> },
         { key: "username", value: <bdi dir="ltr">@{user.handle}</bdi> },
+        { key: "accountType", value: t(`types.${user.accountType}`), editable: false },
+        ...(user.skill ? [{ key: "skill" as const, value: ts(user.skill), editable: false }] : []),
+        ...(user.secondarySkills.length
+            ? [{ key: "secondarySkills" as const, value: new Intl.ListFormat(locale, { style: "narrow", type: "unit" }).format(user.secondarySkills.map((slug) => ts(slug))), editable: false }]
+            : []),
+        ...(user.organization ? [{ key: "organization" as const, value: <span dir="auto">{user.organization}</span>, editable: false }] : []),
+        ...(user.organizationRole ? [{ key: "organizationRole" as const, value: t(`roles.${user.organizationRole}`), editable: false }] : []),
         { key: "mobile", value: user.phone ? <bdi dir="ltr">{user.phone}</bdi> : null },
         { key: "email", value: user.email ? <bdi dir="ltr">{user.email}</bdi> : null },
-    ] as const;
+    ] as { key: "displayName" | "username" | "accountType" | "skill" | "secondarySkills" | "organization" | "organizationRole" | "mobile" | "email"; value: React.ReactNode; editable?: boolean }[];
 
     return (
         <div className="space-y-5">
             <div className="flex items-center gap-3">
                 <Avatar name={user.displayName} avatarKey={user.avatarKey} size={56} />
                 <div className="min-w-0">
-                    <p dir="auto" className="truncate text-base font-semibold">
-                        {user.displayName}
-                    </p>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                        <p dir="auto" className="truncate text-base font-semibold">
+                            {user.displayName}
+                        </p>
+                        {user.badge && <VerificationBadge type={user.badge} size={18} />}
+                    </div>
                     <p className="truncate text-sm text-neutral-400 light:text-neutral-600">
                         <bdi dir="ltr">@{user.handle}</bdi>
                     </p>
@@ -45,19 +57,21 @@ export function AccountPanel({ user }: { user: CurrentUser }) {
             </div>
 
             <dl className="divide-y divide-neutral-800 rounded-[16px] border border-neutral-800 light:divide-neutral-200 light:border-neutral-200">
-                {rows.map(({ key, value }) => (
+                {rows.map(({ key, value, editable = true }) => (
                     <div key={key} className="flex items-center justify-between gap-4 px-4 py-3">
                         <div className="min-w-0">
                             <dt className="text-xs text-neutral-500">{t(key)}</dt>
                             <dd className="truncate text-sm font-medium">{value ?? t("notSet")}</dd>
                         </div>
-                        <button
-                            type="button"
-                            disabled
-                            className="h-8 shrink-0 rounded-[8px] px-3 text-xs font-medium text-neutral-500 select-none inset-ring-2 inset-ring-neutral-800 light:inset-ring-neutral-200"
-                        >
-                            {t("edit")}
-                        </button>
+                        {editable && (
+                            <button
+                                type="button"
+                                disabled
+                                className="h-8 shrink-0 rounded-[8px] px-3 text-xs font-medium text-neutral-500 select-none inset-ring-2 inset-ring-neutral-800 light:inset-ring-neutral-200"
+                            >
+                                {t("edit")}
+                            </button>
+                        )}
                     </div>
                 ))}
             </dl>
@@ -74,7 +88,16 @@ export function AppearancePanel() {
             <Section title={t("theme.label")}>
                 <ThemeSwitcher stretch />
             </Section>
-            <Section title={t("language.label")}>
+        </div>
+    );
+}
+
+export function LanguagePanel() {
+    const t = useTranslations("Settings.language");
+
+    return (
+        <div className="space-y-6">
+            <Section title={t("interface")}>
                 <LanguageSwitcher />
             </Section>
         </div>
@@ -106,20 +129,17 @@ export function PrivacyPanel() {
     return (
         <div className="space-y-5">
             <Section title={t("policies")}>
-                <ul className="divide-y divide-neutral-800 rounded-[16px] border border-neutral-800 light:divide-neutral-200 light:border-neutral-200">
+                <ul className="space-y-0.5">
                     {POLICIES.map(({ key, href }) => (
                         <li key={key}>
                             <Link
                                 href={href}
-                                className="flex h-12 items-center justify-between gap-3 px-4 text-sm font-medium transition-colors duration-100 hover:bg-neutral-800/50 light:hover:bg-neutral-100"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex h-11 items-center rounded-[12px] px-3 text-sm font-medium transition-colors duration-100 hover:bg-neutral-800/50 light:hover:bg-neutral-100"
                             >
                                 {t(key)}
-                                <ArrowUpRight
-                                    size={16}
-                                    strokeWidth={1.85}
-                                    aria-hidden="true"
-                                    className="text-neutral-500 rtl:-scale-x-100"
-                                />
+                                <span className="sr-only"> {t("newTab")}</span>
                             </Link>
                         </li>
                     ))}

@@ -5,6 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { ShowcaseFeed } from "@/components/showcase/showcase-feed";
 import { FeedSkeleton } from "@/components/showcase/feed/feed-skeleton";
 
+// Signed-in page: its content depends on the session, so the dev-only instant-navigation check (which renders without one) does not apply.
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations("Metadata");
     return { title: t("explore") };

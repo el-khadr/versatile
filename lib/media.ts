@@ -2,12 +2,23 @@ const MEDIA_BASE_URL = process.env.NEXT_PUBLIC_MEDIA_BASE_URL ?? "";
 
 /**
  * Resolves an object-storage key to a URL, or null when it cannot be resolved yet.
- * Mock keys ("mock/...") are served from /public; real keys use NEXT_PUBLIC_MEDIA_BASE_URL (R2, M4).
+ * Mock keys ("mock/...") are served from /public; real keys come from the CDN in front of R2 (NEXT_PUBLIC_MEDIA_BASE_URL),
+ * or from the local development storage route when no CDN is configured.
  */
 export function mediaUrl(key: string): string | null {
     if (key.startsWith("mock/")) return `/${key}`;
     if (MEDIA_BASE_URL) return `${MEDIA_BASE_URL.replace(/\/$/, "")}/${key}`;
-    return null;
+    return `/api/storage/files/${key}`;
+}
+
+/** Whether a key points at user content (as opposed to the bundled sample assets). */
+export function isUserContentKey(key: string): boolean {
+    return !key.startsWith("mock/");
+}
+
+/** The small variant generated next to every uploaded image ("images/u/id.webp" -> "images/u/id_thumb.webp"). */
+export function thumbKeyOf(assetKey: string): string {
+    return assetKey.replace(/\.webp$/, "_thumb.webp");
 }
 
 /** "m:ss" for audio/video durations. */

@@ -31,6 +31,9 @@ function createAuth() {
         appName: "Versatile",
         // Required in production (validated in env()); in development it is inferred from the request.
         baseURL: config.BETTER_AUTH_URL,
+        // Development without BETTER_AUTH_URL: the base URL is inferred from the first request, which can be a page render
+        // without an origin, and the sign-up email would then be rejected as "Invalid origin". Trust localhost on any port.
+        trustedOrigins: isProd || config.BETTER_AUTH_URL ? undefined : ["http://localhost:*", "http://127.0.0.1:*", "http://[::1]:*"],
         secret: config.BETTER_AUTH_SECRET,
         database: drizzleAdapter(getDb(), { provider: "pg", schema }),
 

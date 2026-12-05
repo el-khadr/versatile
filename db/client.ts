@@ -13,7 +13,8 @@ const globalForDb = globalThis as unknown as { __versatileDb?: Db };
 /**
  * One database handle per process (kept on globalThis so dev hot reloads do not open new pools).
  * - DATABASE_URL set: node-postgres pool (Neon, Supabase, RDS, local Postgres...).
- * - Otherwise, development only: embedded Postgres (PGlite) persisted in PGLITE_DIR, no install needed.
+ * - Otherwise, development only: embedded Postgres (PGlite) persisted in PGLITE_DIR, no install needed
+ *   ("memory://" keeps it in memory: used by the tests, which are much faster that way on slow disks).
  * The optional packages are required lazily so production never loads PGlite.
  */
 export function getDb(): Db {
@@ -30,7 +31,7 @@ export function getDb(): Db {
         if (config.NODE_ENV === "production") throw new Error("DATABASE_URL is required in production");
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { PGlite } = require("@electric-sql/pglite") as typeof import("@electric-sql/pglite");
-        mkdirSync(path.dirname(path.resolve(config.PGLITE_DIR)), { recursive: true });
+        if (!config.PGLITE_DIR.startsWith("memory://")) mkdirSync(path.dirname(path.resolve(config.PGLITE_DIR)), { recursive: true });
         const client = new PGlite(config.PGLITE_DIR);
         db = drizzlePglite(client, { schema }) as unknown as Db;
     }

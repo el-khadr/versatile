@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LOCALE_META } from "@/i18n/config";
+import { env } from "@/lib/env";
 import "./globals.css";
 
 // Fonts are self-hosted (app/fonts) instead of fetched from Google at build/dev time:
@@ -88,6 +89,8 @@ const THEME_INIT_SCRIPT = `
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
   return {
+    // Absolute links in share previews (Open Graph images) are built from the public address of the app.
+    metadataBase: new URL(env().BETTER_AUTH_URL ?? "http://localhost:3000"),
     title: {
       default: t("siteTitle"),
       template: `${t("siteTitle")} (%s)`,

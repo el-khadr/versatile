@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { handleSchema } from "@/modules/showcase/schema";
+import { badgeTypeSchema } from "@/modules/badges/schema";
+import { organizationRoleSchema, stageSchema } from "@/modules/onboarding/schema";
+import { skillSlugSchema } from "@/modules/skills/catalog";
+import { handleSchema, roleSchema } from "@/modules/showcase/schema";
 
 /** The signed-in user as the UI needs it (navigation, account menu, settings). */
 export const currentUserSchema = z.object({
@@ -9,5 +12,13 @@ export const currentUserSchema = z.object({
     avatarKey: z.string().nullable(),
     phone: z.string().nullable(),
     email: z.string().nullable(),
+    emailVerified: z.boolean(),
+    accountType: roleSchema,
+    badge: badgeTypeSchema.nullable(),
+    skill: skillSlugSchema.nullable(),
+    secondarySkills: z.array(skillSlugSchema),
+    organization: z.string().nullable(),
+    organizationRole: organizationRoleSchema.nullable(),
+    onboardingStage: stageSchema,
 });
 export type CurrentUser = z.infer<typeof currentUserSchema>;

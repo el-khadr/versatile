@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { FeedProvider } from "@/components/showcase/feed/feed-context";
 import { FEED_HEIGHT } from "@/components/showcase/feed/layout";
 import { ShowcasePost } from "@/components/showcase/feed/showcase-post";
-import type { ShowcaseCard } from "@/modules/showcase/schema";
+import type { Role, ShowcaseCard } from "@/modules/showcase/schema";
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,7 +27,14 @@ function subscribeReducedMotion(onChange: () => void) {
  * Vertical snap feed (ARIA "feed" pattern). Tracks the post in view so only that one plays,
  * and supports ArrowUp/ArrowDown/PageUp/PageDown between posts.
  */
-export function Feed({ items }: { items: ShowcaseCard[] }) {
+type FeedProps = {
+    items: ShowcaseCard[];
+    viewer: { id: string; accountType: Role };
+    likedIds: string[];
+    invitedIds: string[];
+};
+
+export function Feed({ items, viewer, likedIds, invitedIds }: FeedProps) {
     const t = useTranslations("Feed");
     const siteTitle = useTranslations("Metadata")("siteTitle");
     const scrollerRef = useRef<HTMLDivElement>(null);
@@ -99,14 +106,18 @@ export function Feed({ items }: { items: ShowcaseCard[] }) {
             <div
                 ref={scrollerRef}
                 role="feed"
+                tabIndex={-1}
                 aria-label={t("label")}
                 onKeyDown={handleKeyDown}
-                className={`${FEED_HEIGHT} snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden`}
+                className={`${FEED_HEIGHT} outline-none snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden`}
             >
                 {items.map((card, index) => (
                     <ShowcasePost
                         key={card.id}
                         card={card}
+                        viewer={viewer}
+                        liked={likedIds.includes(card.id)}
+                        invited={invitedIds.includes(card.id)}
                         index={index}
                         total={items.length}
                         active={card.id === activeId}

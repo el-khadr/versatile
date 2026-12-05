@@ -1,6 +1,7 @@
+import Image from "next/image";
 import { ArrowUpRight, ImageIcon, Link2, Music, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { formatDuration, hostnameOf } from "@/lib/media";
+import { formatDuration, hostnameOf, isUserContentKey, mediaUrl, thumbKeyOf } from "@/lib/media";
 import type { Proof } from "@/modules/showcase/schema";
 
 const SURFACE =
@@ -43,8 +44,16 @@ export function ProofPreview({ proof }: { proof: Proof }) {
                 </a>
             );
 
-        case "image":
-            // Placeholder until uploads exist (M4): assetKey is not resolvable to a URL yet.
+        case "image": {
+            // Uploaded images have a generated thumbnail; the bundled samples keep the placeholder.
+            const src = isUserContentKey(proof.assetKey) ? mediaUrl(thumbKeyOf(proof.assetKey)) : null;
+            if (src) {
+                return (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-neutral-900/70 light:bg-white/80">
+                        <Image src={src} alt={proof.alt || t("image")} fill sizes="480px" unoptimized className="object-cover" />
+                    </div>
+                );
+            }
             return (
                 <div
                     role="img"
@@ -54,6 +63,7 @@ export function ProofPreview({ proof }: { proof: Proof }) {
                     <ImageIcon size={28} strokeWidth={1.5} aria-hidden="true" />
                 </div>
             );
+        }
 
         case "video":
             return (

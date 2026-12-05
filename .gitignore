@@ -42,4 +42,3 @@ next-env.d.ts
 
 .data/
 .env*.local
-public/mock/khadr.jfif

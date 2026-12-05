@@ -5,8 +5,8 @@ import Image from "next/image";
 import { ImageIcon, Music, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFeed } from "@/components/showcase/feed/feed-context";
-import { gradientFor, PlaceholderArt } from "@/components/showcase/feed/placeholder-art";
-import { formatDuration, mediaUrl } from "@/lib/media";
+import { FLAT_SURFACE, PlaceholderArt } from "@/components/showcase/feed/placeholder-art";
+import { formatDuration, isUserContentKey, mediaUrl } from "@/lib/media";
 import type { Proof } from "@/modules/showcase/schema";
 
 type Slide<K extends Proof["kind"]> = { proof: Extract<Proof, { kind: K }>; active: boolean };
@@ -17,7 +17,7 @@ export function ImageSlide({ proof }: Pick<Slide<"image">, "proof">) {
     const [failed, setFailed] = useState(!src);
 
     if (failed || !src) {
-        return <PlaceholderArt seed={proof.id} icon={ImageIcon} label={proof.alt || t("image")} />;
+        return <PlaceholderArt icon={ImageIcon} label={proof.alt || t("image")} />;
     }
     return (
         <Image
@@ -25,6 +25,7 @@ export function ImageSlide({ proof }: Pick<Slide<"image">, "proof">) {
             alt={proof.alt}
             fill
             sizes="(min-width: 768px) 416px, 100vw"
+            unoptimized={isUserContentKey(proof.assetKey)}
             className="object-cover"
             // An error that fired before hydration is never delivered to onError, so check on mount too
             ref={(img) => {
@@ -35,9 +36,28 @@ export function ImageSlide({ proof }: Pick<Slide<"image">, "proof">) {
     );
 }
 
+export function MuteButton({ inRing = false }: { inRing?: boolean }) {
+    const t = useTranslations("Showcase");
+    const { muted, setMuted } = useFeed();
+
+    return (
+        <button
+            type="button"
+            onClick={() => setMuted(!muted)}
+            aria-label={muted ? t("unmute") : t("mute")}
+            aria-pressed={!muted}
+            className={`pointer-events-auto inline-flex items-center justify-center rounded-full text-white transition-colors duration-100 ${
+                inRing ? "size-6 hover:bg-white/15" : "size-9 bg-black/45 hover:bg-black/60"
+            }`}
+        >
+            {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+        </button>
+    );
+}
+
 export function VideoSlide({ proof, active }: Slide<"video">) {
     const t = useTranslations("Showcase");
-    const { muted, setMuted, reducedMotion } = useFeed();
+    const { muted, reducedMotion } = useFeed();
     const src = mediaUrl(proof.assetKey);
     const poster = (proof.posterKey && mediaUrl(proof.posterKey)) || undefined;
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -61,10 +81,12 @@ export function VideoSlide({ proof, active }: Slide<"video">) {
             video.pause();
             if (!active) video.currentTime = 0;
         }
+        // Also runs when the page is hidden or removed (navigation, sign out), so sound never outlives the screen.
+        return () => video.pause();
     }, [active, reducedMotion, failed]);
 
     if (failed || !src) {
-        return <PlaceholderArt seed={proof.id} icon={Play} label={proof.caption ?? t("proof.video")} />;
+        return <PlaceholderArt icon={Play} label={proof.caption ?? t("proof.video")} />;
     }
 
     function toggle() {
@@ -106,15 +128,6 @@ export function VideoSlide({ proof, active }: Slide<"video">) {
                     </span>
                 )}
             </button>
-            <button
-                type="button"
-                onClick={() => setMuted(!muted)}
-                aria-label={muted ? t("unmute") : t("mute")}
-                aria-pressed={!muted}
-                className="absolute end-3 top-7 z-10 inline-flex size-9 items-center justify-center rounded-full bg-black/50 text-white transition-colors duration-100 hover:bg-black/55"
-            >
-                {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-            </button>
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-white/25">
                 <div className="h-full bg-white" style={{ width: `${progress * 100}%` }} />
             </div>
@@ -144,7 +157,9 @@ export function AudioSlide({ proof, active }: Slide<"audio">) {
     const ratio = proof.durationSec > 0 ? time / proof.durationSec : 0;
 
     useEffect(() => {
-        if (!active) audioRef.current?.pause();
+        const audio = audioRef.current;
+        if (!active) audio?.pause();
+        return () => audio?.pause();
     }, [active]);
 
     function toggle() {
@@ -162,28 +177,27 @@ export function AudioSlide({ proof, active }: Slide<"audio">) {
 
     return (
         <div
-            style={gradientFor(proof.id)}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-8 pt-16 pb-44 text-white"
+            className={`absolute inset-0 flex flex-col items-start justify-center gap-6 px-8 pt-16 pb-44 ${FLAT_SURFACE}`}
         >
             <span
                 aria-hidden="true"
-                className="inline-flex size-28 items-center justify-center rounded-[24px] bg-white/15"
+                className="inline-flex size-28 items-center justify-center rounded-[24px] bg-neutral-700 text-neutral-100 light:bg-neutral-300 light:text-neutral-900"
             >
                 <Music size={44} strokeWidth={1.5} />
             </span>
-            <p dir="auto" className="text-center text-lg leading-snug font-semibold">{proof.title}</p>
+            <p dir="auto" className="w-full text-lg leading-snug font-semibold">{proof.title}</p>
 
             {/* Timelines stay left-to-right in RTL, like every audio player */}
             <div
                 dir="ltr"
-                className="relative h-14 w-full max-w-[18rem] rounded-[8px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white/80"
+                className="relative h-14 w-full max-w-[18rem] rounded-[8px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-neutral-100/80 light:has-[:focus-visible]:outline-neutral-900/80"
             >
                 <div aria-hidden="true" className="flex h-full items-center gap-[3px]">
                     {peaks.map((peak, i) => (
                         <span
                             key={i}
                             style={{ height: `${Math.max(14, peak * 100)}%` }}
-                            className={`flex-1 rounded-full ${i / peaks.length < ratio ? "bg-white" : "bg-white/30"}`}
+                            className={`flex-1 rounded-full ${i / peaks.length < ratio ? "bg-neutral-100 light:bg-neutral-900" : "bg-neutral-100/30 light:bg-neutral-900/25"}`}
                         />
                     ))}
                 </div>
@@ -207,7 +221,7 @@ export function AudioSlide({ proof, active }: Slide<"audio">) {
                     onClick={toggle}
                     disabled={unavailable}
                     aria-label={playing ? t("pause") : t("play")}
-                    className="inline-flex size-14 items-center justify-center rounded-full bg-white text-black transition-transform duration-100 active:scale-95 disabled:opacity-50"
+                    className="inline-flex size-14 items-center justify-center rounded-full bg-neutral-100 text-neutral-900 transition-transform duration-100 active:scale-95 disabled:opacity-50 light:bg-neutral-900 light:text-neutral-100"
                 >
                     {playing ? (
                         <Pause size={22} fill="currentColor" aria-hidden="true" />
@@ -215,7 +229,7 @@ export function AudioSlide({ proof, active }: Slide<"audio">) {
                         <Play size={22} fill="currentColor" aria-hidden="true" />
                     )}
                 </button>
-                <span dir="ltr" className="text-xs text-white/70 tabular-nums">
+                <span dir="ltr" className="text-xs text-neutral-400 tabular-nums light:text-neutral-600">
                     {formatDuration(time)} / {formatDuration(proof.durationSec)}
                 </span>
             </div>

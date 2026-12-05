@@ -40,7 +40,7 @@ export function AuthSkeleton({ mode }: AuthSkeletonProps) {
                     className="absolute top-6 start-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60"
                 >
                     <span className="inline-flex items-center justify-center">
-                        <Logo size={16} className="text-neutral-100 light:text-neutral-900" />
+                        <Logo size={16} />
                     </span>
                 </header>
 

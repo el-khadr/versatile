@@ -8,6 +8,48 @@
       "when": 1795899212537,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796092737661,
+      "tag": "0001_account_type_engagement",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796107866297,
+      "tag": "0002_verification_badges",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796123738630,
+      "tag": "0003_onboarding_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796193166032,
+      "tag": "0004_profile_skills_and_organization_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796213192028,
+      "tag": "0005_showcase_cards_and_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796301377923,
+      "tag": "0006_card_drafts",
+      "breakpoints": true
     }
   ]
 }

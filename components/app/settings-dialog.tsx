@@ -8,10 +8,12 @@ import {
     AccessibilityPanel,
     AccountPanel,
     AppearancePanel,
+    LanguagePanel,
     PrivacyPanel,
 } from "@/components/app/settings-panels";
 import {
     AccessibilityIcon,
+    GlobeIcon,
     PaletteIcon,
     ShieldCheckIcon,
     UserIcon,
@@ -21,9 +23,10 @@ import type { CurrentUser } from "@/modules/identity/schema";
 
 const FAST_EASE = [0.22, 1, 0.36, 1] as const;
 
-const TABS: { key: "account" | "appearance" | "accessibility" | "privacy"; icon: ComponentType<NavIconProps> }[] = [
+const TABS: { key: "account" | "appearance" | "language" | "accessibility" | "privacy"; icon: ComponentType<NavIconProps> }[] = [
     { key: "account", icon: UserIcon },
     { key: "appearance", icon: PaletteIcon },
+    { key: "language", icon: GlobeIcon },
     { key: "accessibility", icon: AccessibilityIcon },
     { key: "privacy", icon: ShieldCheckIcon },
 ];
@@ -154,6 +157,7 @@ export function SettingsDialog({ user, onClose }: { user: CurrentUser; onClose: 
                     >
                         {tab === "account" && <AccountPanel user={user} />}
                         {tab === "appearance" && <AppearancePanel />}
+                        {tab === "language" && <LanguagePanel />}
                         {tab === "accessibility" && <AccessibilityPanel />}
                         {tab === "privacy" && <PrivacyPanel />}
                     </div>

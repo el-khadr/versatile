@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { CARD_STATUSES } from "./types";
+import { badgeTypeSchema } from "@/modules/badges/schema";
 import { skillSlugSchema } from "@/modules/skills/catalog";
 
 /**
@@ -10,6 +12,11 @@ import { skillSlugSchema } from "@/modules/skills/catalog";
 export const ROLES = ["talent", "business", "viewer"] as const;
 export const roleSchema = z.enum(ROLES);
 export type Role = z.infer<typeof roleSchema>;
+
+export const PUBLISHER_TYPES = ["talent", "business"] as const;
+export const publisherTypeSchema = z.enum(PUBLISHER_TYPES);
+
+export const cardIdSchema = z.string().min(1).max(64);
 
 export const handleSchema = z
     .string()
@@ -64,21 +71,28 @@ export type Proof = z.infer<typeof proofSchema>;
 export const showcaseCardSchema = z.object({
     id: z.string().min(1),
     owner: z.object({
+        id: z.string().min(1),
         handle: handleSchema,
+        accountType: publisherTypeSchema,
+        badge: badgeTypeSchema.nullable(),
         displayName: z.string().min(1).max(80),
         avatarKey: z.string().nullable(),
     }),
     skill: z.object({
         slug: skillSlugSchema, // platform catalog; the name is translated in the UI
     }),
-    headline: z.string().min(1).max(140),
-    proofs: z.array(proofSchema).min(1).max(6),
+    status: z.enum(CARD_STATUSES), // drafts are returned to their author only
+    /** 1-140 characters when published; a draft may still be empty. */
+    headline: z.string().max(140),
+    proofs: z.array(proofSchema).max(6),
     openToCoffee: z.boolean(), // accepts a quick work chat invitation
     updatedAt: z.iso.datetime(),
 });
 export type ShowcaseCard = z.infer<typeof showcaseCardSchema>;
 
 export const listCardsParamsSchema = z.object({
+    /** Text to find in the headline (already normalized by the caller). */
+    query: z.string().max(60).optional(),
     cursor: z.string().optional(),
     limit: z.number().int().min(1).max(50).default(12),
     skill: skillSlugSchema.optional(),

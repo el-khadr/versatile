@@ -43,6 +43,26 @@ After changing a file in `db/schema/`: `npm run db:generate`, review the SQL, co
 `npm run dev` with no env at all works: embedded database, codes appear in the terminal.
 To use a real Postgres, set `DATABASE_URL` and run `npm run db:migrate` once.
 
+Migrations run when the server **boots**, not on hot reload. After pulling or copying a change that adds a file to `drizzle/`,
+stop the dev server and start it again. With the embedded database do not run `npm run db:migrate` while the dev server is running
+(the database has a single connection); stop the server first or just restart it.
+
+## Troubleshooting (development)
+
+- **`PGlite failed to initialize properly` at boot:** the embedded database was left in a bad state (a second dev server on the same
+  folder, or a killed process). Stop every Node process, delete `.data/pglite` (development data only) and start again.
+- **`Invalid origin` from Better Auth:** only happens when the app is opened from an address other than localhost (for example the
+  network address). Set `BETTER_AUTH_URL` in `.env.local` to the address you use. Localhost on any port works without it.
+- **The sign-up code did not arrive:** in development the email is printed in the server log and appended to `.data/outbox.jsonl`.
+
+## Developer scripts
+
+```bash
+npm run db:set-type -- <email> <viewer|talent|business>        # change an account type
+npm run db:badge -- <grant|revoke> <email> <identity|...>      # manage badges (only identity is shown in the UI)
+npm test                                                       # unit tests; engagement and badge tests run the real migrations
+```
+
 ## Staging / production
 
 1. Create a Postgres database (Neon or Supabase; pick the region nearest your users) and set `DATABASE_URL`

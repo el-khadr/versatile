@@ -7,7 +7,7 @@ type LogoProps = Omit<SVGProps<SVGSVGElement>, "viewBox"> & {
 
 export function Logo({
     size = 24,
-    className = "text-neutral-100",
+    className = "text-neutral-100 light:text-neutral-900",
     ...props
 }: LogoProps) {
     const height = size;

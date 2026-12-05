@@ -1,19 +1,16 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AppNav } from "@/components/app/app-nav";
 import { AppProviders } from "@/components/app/app-providers";
+import { SignedInShell } from "@/components/app/signed-in-shell";
 import { FeedSkeleton } from "@/components/showcase/feed/feed-skeleton";
 import { requireUser } from "@/modules/identity/current-user";
 
-/** Verifies the session against the database (the proxy only checks that a cookie exists). */
+/** Verifies the session against the database (the proxy only checks that a cookie exists) and sends new accounts to onboarding. */
 async function AppShell({ children }: { children: React.ReactNode }) {
     const user = await requireUser();
+    if (user.onboardingStage !== "done") redirect("/onboarding");
 
-    return (
-        <div className="min-h-dvh">
-            <AppNav user={user} />
-            <main className="md:ms-[4.5rem] lg:ms-60">{children}</main>
-        </div>
-    );
+    return <SignedInShell user={user}>{children}</SignedInShell>;
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

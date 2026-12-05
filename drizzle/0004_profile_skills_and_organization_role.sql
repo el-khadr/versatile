@@ -1,0 +1,4 @@
+ALTER TABLE "profile" ADD COLUMN "secondary_skills" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "profile" ADD COLUMN "organization_role" text;--> statement-breakpoint
+ALTER TABLE "profile" ADD CONSTRAINT "profile_secondary_skills_check" CHECK ("profile"."secondary_skills" <@ ARRAY['software', 'design', 'motion', 'photography', 'video', 'audio', 'music', 'writing', 'crafts', 'engineering']::text[] and cardinality("profile"."secondary_skills") <= 3);--> statement-breakpoint
+ALTER TABLE "profile" ADD CONSTRAINT "profile_organization_role_check" CHECK ("profile"."organization_role" is null or "profile"."organization_role" in ('owner', 'representative'));

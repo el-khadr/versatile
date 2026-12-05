@@ -1,5 +1,7 @@
 # Versatile — MVP Roadmap
 
+Delivery status and the work between milestones are tracked in `PLAN.md`.
+
 Solo build, AI-assisted. Work in **vertical slices**: each milestone ships something that runs end to end.
 Effort: **S** ≈ days, **M** ≈ 1–2 weeks, **L** ≈ 2–4 weeks (rough, solo).
 
@@ -49,17 +51,18 @@ M1 and M2 can overlap: M1 is UI work, M2 is backend work, both only share the M0
 - Wire join / sign in / forgot password to the backend; rate limits on every auth endpoint.
 - **Done when:** register, sign in, sign out and password recovery work end to end on a staging deploy.
 
-### M3 — Onboarding (M)
-- Steps: role → profile basics (name, handle) → first skills → optional first proof. Resumable and skippable.
-- Persisted through server actions in `modules/onboarding`.
-- **Done when:** a new user finishes onboarding with a profile and a draft card saved in the database.
+### M3 — Onboarding (M) — done, see docs/PLAN.md
+- Steps: account type → basic information (mandatory) → field (primary and secondary) for talent, or organization and role for business. Resumable; only the last step is skippable.
+- Persisted through server actions in `modules/onboarding`; the stage lives on the profile.
+- The optional first proof moved to M4 (it needs proof creation).
+- **Done when:** a new user finishes onboarding with a complete profile.
 
-### M4 — Proof upload (L)
+### M4 — Proof upload (L) — images done, see docs/PLAN.md and docs/M4-SETUP.md
 - Cloudflare R2 bucket, presigned uploads, CORS, size/type limits, thumbnails, cleanup of orphaned uploads.
 - Proof create/update/delete with ownership checks. Images first; video is a later decision.
 - **Done when:** a user attaches image proofs to a skill and they show on the card.
 
-### M5 — Public profile and discovery (M)
+### M5 — Public profile and discovery (M) — done, see docs/PLAN.md
 - `/[handle]` server-rendered, with metadata and Open Graph image; explore with filters; "coffee" invitation (contact request, rate limited).
 - **Done when:** a profile link opens for a logged-out visitor and previews well when shared.
 

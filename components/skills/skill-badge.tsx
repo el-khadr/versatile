@@ -16,7 +16,7 @@ import {
 import { useTranslations } from "next-intl";
 import type { SkillSlug } from "@/modules/skills/catalog";
 
-const ICONS: Record<SkillSlug, LucideIcon> = {
+export const SKILL_ICONS: Record<SkillSlug, LucideIcon> = {
     software: Code,
     design: PenTool,
     motion: Clapperboard,
@@ -36,7 +36,7 @@ const ICONS: Record<SkillSlug, LucideIcon> = {
  */
 export function SkillBadge({ slug, className = "" }: { slug: SkillSlug; className?: string }) {
     const t = useTranslations("Skills");
-    const Icon = ICONS[slug];
+    const Icon = SKILL_ICONS[slug];
     const name = t(slug);
 
     return (

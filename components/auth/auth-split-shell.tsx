@@ -79,7 +79,6 @@ export function AuthSplitShell({
     const [showPassword, setShowPassword] = useState(false);
 
     const [accountRecognized, setAccountRecognized] = useState(false);
-    const [isCheckingAccount, setIsCheckingAccount] = useState(false);
 
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -267,7 +266,7 @@ export function AuthSplitShell({
         setStatusMessage(null);
         setCountryMenuOpen(false);
 
-        if (!isPrimaryAllowed || isSubmitting || isCheckingAccount) {
+        if (!isPrimaryAllowed || isSubmitting) {
             return;
         }
 
@@ -466,8 +465,7 @@ export function AuthSplitShell({
 
     const canShowProviderToggle = !(mode === "signin" && accountRecognized);
     const isFieldLocked = mode === "signin" && accountRecognized;
-    const isSubmitDisallowed =
-        !isPrimaryAllowed || isSubmitting || isCheckingAccount;
+    const isSubmitDisallowed = !isPrimaryAllowed || isSubmitting;
 
     const title =
         channel === "verify"
@@ -503,9 +501,7 @@ export function AuthSplitShell({
                 ? t("actions.joining")
                 : t("actions.continue")
             : !accountRecognized
-                ? isCheckingAccount
-                    ? t("actions.checking")
-                    : t("actions.continue")
+                ? t("actions.continue")
                 : isSubmitting
                     ? t("actions.signingIn")
                     : t("actions.signIn");
@@ -527,7 +523,7 @@ export function AuthSplitShell({
                 >
                     <header className="absolute top-6 start-0 z-30 flex w-full items-center justify-between bg-neutral-900/45 py-2 backdrop-blur-md light:bg-white/60">
                         <Link href="/" className="inline-flex items-center justify-center">
-                            <Logo size={16} className="text-neutral-100 light:text-neutral-900" />
+                            <Logo size={16} />
                         </Link>
                     </header>
 

@@ -19,4 +19,4 @@ export function proxy(request: NextRequest) {
 }
 
 // Add each signed-in route here as it is built.
-export const config = { matcher: ["/explore/:path*"] };
+export const config = { matcher: ["/explore/:path*", "/onboarding/:path*", "/search/:path*"] };

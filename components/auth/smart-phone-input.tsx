@@ -51,6 +51,11 @@ export function SmartPhoneInput({
     const t = useTranslations("Phone");
     const locale = useLocale();
     const [searchQuery, setSearchQuery] = useState("");
+    const [wasMenuOpen, setWasMenuOpen] = useState(countryMenuOpen);
+    if (wasMenuOpen !== countryMenuOpen) {
+        setWasMenuOpen(countryMenuOpen);
+        if (!countryMenuOpen) setSearchQuery("");
+    }
     const menuWrapperRef = useRef<HTMLDivElement | null>(null);
     const searchInputRef = useRef<HTMLInputElement | null>(null);
     const listRef = useRef<HTMLDivElement | null>(null);
@@ -146,10 +151,7 @@ export function SmartPhoneInput({
     }, [searchQuery, countryNames]);
 
     useEffect(() => {
-        if (!countryMenuOpen) {
-            setSearchQuery("");
-            return;
-        }
+        if (!countryMenuOpen) return;
 
         searchInputRef.current?.focus();
 
